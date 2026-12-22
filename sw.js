@@ -1,0 +1,6 @@
+const V='tsuntsun-4e620942',F=["./","app.js?v=4e620942","manifest.webmanifest","assets/bg_hiyoko.webp","assets/bg_inko.webp","assets/bg_kinka.webp","assets/bg_niwatori.webp","assets/dgo.woff2","assets/env_hiyoko.webp","assets/env_inko.webp","assets/env_kinka.webp","assets/env_niwatori.webp","assets/face_hiyoko.webp","assets/face_inko.webp","assets/face_kinka.webp","assets/face_niwatori.webp","assets/icon180.png","assets/icon192.png","assets/icon512.png","assets/rod.webp","assets/zmg7.woff2","assets/zmg9.woff2"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tsuntsun-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+  if(e.request.mode==='navigate')e.respondWith(fetch(e.request).then(r=>{const c=r.clone();if(r.ok)caches.open(V).then(q=>q.put('./',c));return r}).catch(()=>caches.match('./')));
+  else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});

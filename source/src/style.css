@@ -69,8 +69,8 @@ h1 span{display:block}h1 span:first-child{color:var(--millet)}h1 span:last-child
 #combo{margin:9px auto 0;display:flex;gap:6px;justify-content:center;align-items:center;height:22px}
 #combo i{width:clamp(38px,6vw,84px);height:11px;border-radius:6px;background:rgba(255,250,240,.24);overflow:hidden;position:relative}#combo i::after{content:"";position:absolute;inset:0;background:#8ed14f;transform:scaleX(var(--v,0));transform-origin:0 50%}
 #combo span{font-size:17px;min-width:92px;text-align:left}
-#pop{position:absolute;left:50%;top:24%;font-family:var(--d);font-size:clamp(40px,7vw,96px);transform:translate(-50%,-50%);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;white-space:nowrap}
-#pop.a{animation:rise .95s both}@keyframes rise{0%{opacity:0;transform:translate(-50%,-10%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-62%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%)}}
+#pop{opacity:0;position:absolute;left:50%;top:calc(var(--sh,100vh)*.095 + 6px);font-weight:900;font-size:min(5vw,56px,calc(var(--sh,100vh)*.105));transform:translate(-50%,-50%);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;white-space:nowrap}
+#pop.a{animation:rise .95s both}@keyframes rise{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 /* つつかれた跡 */
 .hit{position:absolute;transform:translate(-50%,-50%)}.hit svg{display:block;overflow:visible}
 .hit .cr{stroke:#fff;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
@@ -80,6 +80,8 @@ h1 span{display:block}h1 span:first-child{color:var(--millet)}h1 span:last-child
 /* キーボード */
 #kbd{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--kbh,0px);display:none;background:linear-gradient(#6b4d31,#543a23);box-shadow:0 -5px 0 #3a2716;padding-bottom:var(--sb)}
 #kbd.on{display:block}
+#grip{position:absolute;right:max(20px,4vw);top:-27px;width:64px;height:48px;border-radius:16px;background:var(--millet);box-shadow:0 4px 0 #b87f10,0 6px 14px rgba(20,10,0,.4);display:grid;place-items:center;cursor:ns-resize;touch-action:none;z-index:3}
+#grip svg{width:30px;height:30px;fill:var(--ink);pointer-events:none}#grip.on,#grip:hover{background:#ffd558}
 .kb{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:block;touch-action:none}
 .key{cursor:pointer;transition:transform .05s}.key.stub{opacity:.42;pointer-events:none}
 .kt{opacity:.17;transition:opacity .12s}.key.on .kt{opacity:1}.key.on .kf{stroke-width:4}
@@ -97,7 +99,7 @@ body.hiyoko #kana,body.hiyoko #rom{-webkit-text-stroke:.16em rgba(44,31,20,.88);
 body.hiyoko #kana{font-size:min(17vw,calc((100vh - var(--kbh))*.40));line-height:1.12}
 body.hiyoko #kana.long{font-size:min(9vw,calc((100vh - var(--kbh))*.27))}
 body.hiyoko #rom{font-size:min(5vw,calc((100vh - var(--kbh))*.15))}body.hiyoko #rom .n{-webkit-text-stroke:0}
-body.hiyoko #finger{display:block;margin-top:10px;font-size:clamp(17px,2.2vw,30px);font-weight:900;line-height:1.35;background:rgba(255,250,240,.96);color:var(--ink);border-radius:14px;padding:7px 18px 9px;white-space:nowrap}
+body.hiyoko #finger{display:block;margin-top:10px;font-size:min(clamp(17px,2.2vw,30px),calc(var(--sh,100vh)*.09));font-weight:900;line-height:1.35;background:rgba(255,250,240,.96);color:var(--ink);border-radius:14px;padding:7px 18px 9px;white-space:nowrap}
 #finger kbd{font:inherit;display:inline-block;min-width:1.5em;text-align:center;background:#fff;border:2px solid var(--ink);border-bottom-width:5px;border-radius:.28em;padding:0 .3em;line-height:1.15;margin-left:.1em}
 #finger em{font-style:normal;color:#fff;background:var(--fc);border-radius:9px;padding:.05em .45em .1em;margin:0 .12em}
 body.hiyoko #combo,body.hiyoko #hudR{display:none}
@@ -119,7 +121,8 @@ body.hiyoko #readybox{justify-content:start;padding-left:4vw}
 /* よみこみ */
 #load{position:fixed;inset:0;z-index:20;background:#3a2a1a;display:grid;place-content:center;justify-items:center;gap:20px;font-size:19px;transition:opacity .4s}#load.off{opacity:0;pointer-events:none}
 .egg{width:64px;height:82px;background:radial-gradient(circle at 36% 30%,#fffdf6,#f0dfbf 70%,#d4bb8e);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:egg 1s infinite;transform-origin:50% 96%}@keyframes egg{0%,60%,100%{transform:rotate(0)}15%,45%{transform:rotate(-11deg)}30%{transform:rotate(11deg)}}
-@media (max-width:760px){
+body:not(.hiyoko) #kana{font-size:min(6vw,82px,calc(var(--sh,100vh)*.125))}body:not(.hiyoko) #kana.long{font-size:min(4.3vw,60px,calc(var(--sh,100vh)*.115))}body:not(.hiyoko) #rom{font-size:min(3.1vw,42px,calc(var(--sh,100vh)*.075));margin-top:0}body:not(.hiyoko) #rom.long{font-size:min(2.35vw,32px,calc(var(--sh,100vh)*.068))}
+@media (max-width:760px){body:not(.hiyoko) #kana{font-size:9vw}body:not(.hiyoko) #kana.long{font-size:6.6vw}body:not(.hiyoko) #rom{font-size:6vw}body:not(.hiyoko) #rom.long{font-size:4.2vw}#grip{width:52px;height:40px;top:-22px;right:10px}
   .big{font-size:21px;padding:12px 30px 13px}
   #title header{top:14px}h1{font-size:15.5vw}#lead{margin-top:10px}
   #perch::before{bottom:58px}

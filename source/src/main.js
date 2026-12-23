@@ -26,18 +26,25 @@ function layout(){
   const W=innerWidth,H=innerHeight,port=W/H<1,hi=document.body.classList.contains('hiyoko');
   const need=hi&&(scr==='play'||scr==='ready'||scr==='pause')||((scr==='play'||scr==='pause'||scr==='ready')&&sel!=='hiyoko'&&(D.kb??touch));
   let kh=0;$('#kbd').classList.toggle('on',!!need);
-  if(need){const compact=W<720,hands=hi;kb.layout(compact,hands);let w=Math.min(W-12,hi?1180:900),h=w/kb.ratio;const mx=H*(hi?(port?.46:.56):.46)-14;if(h>mx){h=mx;w=h*kb.ratio}
-    kb.svg.style.width=w+'px';kb.svg.style.height=h+'px';kh=Math.round(h+(hi?8:16))}
+  if(need){const compact=W<720,hands=hi;kb.layout(compact,hands);let w=Math.min(W-12,hi?1180:900),h=w/kb.ratio;const sp=D.split&&D.split[port?'p':'l'],top=h+16,mx=Math.min(top,H*(sp?clamp(sp,.22,.62):hi?(port?.46:.52):.44))-16;if(h>mx){h=mx;w=h*kb.ratio}
+    kb.svg.style.width=w+'px';kb.svg.style.height=h+'px';kh=Math.round(h+16)}
   if(scr==='result'&&port)kh=Math.min(H*.68,$('#resbox').offsetHeight-14);
   document.documentElement.style.setProperty('--kbh',(scr==='result'?0:kh)+'px');
+  document.documentElement.style.setProperty('--sh',(H-kh)+'px');
   const cv=$('#cv');cv.style.height=(H-kh)+'px';$('#scrim').style.bottom=$('#fx').style.bottom=kh+'px';
   const f=st.fit;f.bx=0;
   f.wx=port&&(scr==='title'||scr==='result'||scr==='set')?-.3:.08;if(scr==='result')Object.assign(f,port?{h:.74,cx:.5,cy:.52}:{h:.60,cx:.30,cy:.52});
-  else if(scr==='play'||scr==='ready'||scr==='pause'){if(hi)Object.assign(f,port?{h:.50,cx:.5,cy:.42}:{h:.80,cx:.71,cy:.53,bx:1.75});else Object.assign(f,port?{h:kh?.42:.36,cx:.5,cy:kh?.40:.42}:{h:kh?.56:.50,cx:.5,cy:kh?.40:.36})}
-  else Object.assign(f,port?{h:.34,cx:.5,cy:.52}:{h:.55,cx:.66,cy:.41});
+  else if(scr==='play'||scr==='ready'||scr==='pause'){if(hi)Object.assign(f,port?{h:.50,cx:.5,cy:.42}:{h:.70,cx:.71,cy:.475,bx:1.3});else Object.assign(f,port?{h:kh?.42:.36,cx:.5,cy:kh?.40:.42}:{h:kh?.44:.49,cx:.5,cy:kh?.34:.345})}
+  else Object.assign(f,port?{h:.34,cx:.5,cy:.52}:{h:.47,cx:.70,cy:.35});
   st.resize();
 }
 addEventListener('resize',layout);
+// キーボードと鳥の さかいめを動かす つまみ（ダブルタップで元に戻る）
+{const g=$('#grip');let on=false;const key=()=>innerWidth/innerHeight<1?'p':'l';
+  g.addEventListener('pointerdown',e=>{e.preventDefault();on=true;g.setPointerCapture(e.pointerId);g.classList.add('on')});
+  g.addEventListener('pointermove',e=>{if(!on)return;D.split={...(D.split||{}),[key()]:clamp((innerHeight-e.clientY)/innerHeight,.22,.62)};layout()});
+  const up=()=>{if(!on)return;on=false;g.classList.remove('on');save()};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  g.addEventListener('dblclick',()=>{if(D.split)delete D.split[key()];layout();save()})}
 function show(s){scr=s;for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===s||(e.id==='play'&&s==='pause')||(e.id==='title'&&s==='set'));document.body.classList.toggle('hiyoko',sel==='hiyoko'&&['ready','play','pause'].includes(s));$('#scrim').style.opacity=s==='result'?.0:'';layout()}
 
 // ---- タイトル ----
@@ -73,7 +80,7 @@ function play(){
   const hi=sel==='hiyoko',m=M[sel];st.prepare();st.clearMates();
   G={hi,t:hi?0:m.time,max:m.time,n:0,ok:0,miss:0,combo:0,best:0,mile:0,q:[],i:0,words:0,on:true,start:performance.now(),el:0,warn:99,last:''};
   if(hi)G.q=STEPS[step].items.slice();
-  show('play');$('#pop').className='';$('#cnt').textContent=0;$('#tbar').classList.remove('low');bgm(sel);next()}
+  show('play');$('#pop').className='';$('#pop').textContent='';$('#cnt').textContent=0;$('#tbar').classList.remove('low');bgm(sel);next()}
 function next(){
   if(G.hi){if(G.i>=G.q.length)return clearStep();G.cur=new Typer(G.q[G.i]);const w=G.q[G.i];say(/^[a-z]$/.test(w)?READ[w]:w);$('#time').textContent=G.q.length-G.i;$('#hudL span').textContent='こ のこり'}
   else{if(!G.q.length)G.q=WORDS[sel].slice().sort(()=>Math.random()-.5);let w=G.q.pop();if(w===G.last&&G.q.length)w=G.q.pop();G.last=w;G.cur=new Typer(w);$('#hudL span').textContent='びょう'}

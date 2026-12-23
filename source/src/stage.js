@@ -57,12 +57,13 @@ export class Stage{
   async show(id){const s=await this.load(id);this.cur=s;this.bgU.map.value=s.bg;this.resize();return s}
   resize(){
     const W=this.cv.clientWidth||1,H=this.cv.clientHeight||1;this.r.setPixelRatio(this.dpr);this.r.setSize(W,H,false);this.W=W;this.H=H;
-    const f=this.fit,bx=f.bx||0,s=this.cur;if(s){s.actor.setX(bx);for(const a of s.mates)a.setX(bx);const L=LIGHT[s.id];s.sun.position.set(...L.d).normalize().multiplyScalar(9).add(new V3(bx,.8,.6));s.sun.target.position.set(bx,.8,.6)}let Hp=Math.max(f.h*H/.40,W/1.6*1.035,H*1.035);this.Hp=Hp;this.Wp=Hp*1.6;
+    const f=this.fit,bx=f.bx||0,s=this.cur;if(s){s.actor.setX(bx);for(const a of s.mates)a.setX(bx);const L=LIGHT[s.id];s.sun.position.set(...L.d).normalize().multiplyScalar(9).add(new V3(bx,.8,.6));s.sun.target.position.set(bx,.8,.6)}let Hp=Math.max(f.h*H/.40,W/1.6/2.4,H*1.035);this.Hp=Hp;this.Wp=Hp*1.6;
     const v=new V3((f.wx??.08)+bx,1.08,0);this.cam.clearViewOffset();this.cam.aspect=1.6;this.cam.updateProjectionMatrix();this.cam.updateMatrixWorld();v.project(this.cam);
     const px=(v.x*.5+.5)*this.Wp,py=(.5-v.y*.5)*Hp,m=Hp*.015;
-    this.ox=clamp(px-f.cx*W,m,this.Wp-W-m);this.oy=clamp(py-f.cy*H,m,Hp-H-m);this.view(0,0);
+    // 横長で低い画面では背景だけ横に広げ、鳥の全身を優先する
+    this.ox=this.Wp-m*2>=W?clamp(px-f.cx*W,m,this.Wp-W-m):px-f.cx*W;this.oy=clamp(py-f.cy*H,m,Hp-H-m);this.view(0,0);
   }
-  view(dx,dy){const x=clamp(this.ox+dx,0,this.Wp-this.W),y=clamp(this.oy+dy,0,this.Hp-this.H);this.cam.setViewOffset(this.Wp,this.Hp,x,y,this.W,this.H);this.bgU.off.value.set(x/this.Wp,1-(y+this.H)/this.Hp,this.W/this.Wp,this.H/this.Hp)}
+  view(dx,dy){const x=this.ox+dx,y=clamp(this.oy+dy,0,this.Hp-this.H);this.cam.setViewOffset(this.Wp,this.Hp,x,y,this.W,this.H);const w=this.Wp-this.Hp*.03<this.W;this.bgU.off.value.set(w?.012+dx/this.W:x/this.Wp,1-(y+this.H)/this.Hp,w?.976:this.W/this.Wp,this.H/this.Hp)}
   // 画面上の点(0..1)を、カメラからの距離dの空間の点へ
   point(sx,sy,d){const v=new V3(sx*2-1,1-sy*2,.5).unproject(this.cam).sub(this.cam.position).normalize();return v.multiplyScalar(d).add(this.cam.position)}
   toss(n,sx=.5,spread){const s=this.cur;spread=spread||.34+.13*s.flock;s.grains.toss(this.point(clamp(sx,.1,.9),1.02,4.1),n,spread)}

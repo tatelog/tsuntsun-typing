@@ -17,24 +17,24 @@
   <section id="title" class="scr">
     <header><h1><span>つんつん</span><span>タイピング</span></h1><p id="lead"></p></header>
     <button id="gear" class="icon" aria-label="せってい"><!--GEAR--></button>
-    <div id="perchwrap"><button id="go" class="big">はじめる</button><nav id="perch" aria-label="とりを えらぶ"></nav></div>
+    <div id="perchwrap"><button id="go" class="big" data-t="はじめる">はじめる</button><nav id="perch" aria-label="とりを えらぶ"></nav></div>
   </section>
-  <section id="steps" class="scr"><div class="sheet"><h2>どれを れんしゅうする？</h2><ol id="steplist"></ol><button class="sub" data-back>もどる</button></div></section>
+  <section id="steps" class="scr"><div class="sheet"><h2 data-t="どれを れんしゅうする？">どれを れんしゅうする？</h2><ol id="steplist"></ol><button class="sub" data-back data-t="もどる">もどる</button></div></section>
   <section id="ready" class="scr"><div id="readybox"></div></section>
   <section id="play" class="scr">
     <div id="tbar"><i></i></div>
-    <div id="hudL"><b id="time">60</b><span>びょう</span></div>
-    <div id="hudR"><b id="cnt">0</b><span>つぶ</span></div>
+    <div id="hudL"><b id="time">60</b><span data-t="びょう">びょう</span></div>
+    <div id="hudR"><b id="cnt">0</b><span data-t="つぶ">つぶ</span></div>
     <button id="pausebtn" class="icon" aria-label="とめる"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
     <div id="word"><div id="kana"></div><div id="rom"></div><div id="finger"></div><div id="combo"><i></i><i></i><i></i><i></i><span></span></div></div>
     <div id="pop"></div>
   </section>
   <section id="result" class="scr"><div id="resbox"></div></section>
-  <section id="pause" class="scr"><div class="sheet small"><h2>ひとやすみ</h2><button class="big" id="resume">つづける</button><button class="sub" data-back>とりを えらびなおす</button></div></section>
-  <section id="set" class="scr"><div class="sheet small"><h2>せってい</h2><div id="setlist"></div><button class="big" id="setok">とじる</button></div></section>
+  <section id="pause" class="scr"><div class="sheet small"><h2 data-t="ひとやすみ">ひとやすみ</h2><button class="big" id="resume" data-t="つづける">つづける</button><button class="sub" data-back data-t="とりを えらびなおす">とりを えらびなおす</button></div></section>
+  <section id="set" class="scr"><div class="sheet small"><h2 data-t="せってい">せってい</h2><div id="setlist"></div><button class="big" id="setok" data-t="とじる">とじる</button></div></section>
 </main>
 <div id="kbd"><div id="grip" role="separator" aria-orientation="horizontal" aria-label="キーボードの おおきさを かえる"><svg viewBox="0 0 24 24"><path d="M12 2l5 6H7zM12 22l-5-6h10zM4 10.800h16v2.400H4z"/></svg></div></div>
-<div id="load"><div class="hatch"><svg viewBox="0 0 160 210" class="hb"><path d="M10 118 L30 100 L48 120 L68 99 L86 121 L106 100 L124 120 L142 102 L150 116 C150 178 122 204 80 204 C38 204 10 178 10 118Z" fill="#b99b6c"/></svg><div class="hc"><img alt="" src="<!--CHICK-->"></div><svg viewBox="0 0 160 210" class="hf"><defs><radialGradient id="eg" gradientUnits="userSpaceOnUse" cx="58" cy="70" r="140"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#f3e4c6"/><stop offset="1" stop-color="#cfb383"/></radialGradient></defs><path fill="url(#eg)" d="M10 118 L30 100 L48 120 L68 99 L86 121 L106 100 L124 120 L142 102 L150 116 C150 178 122 204 80 204 C38 204 10 178 10 118Z"/></svg><svg viewBox="0 0 160 210" class="ht"><path fill="url(#eg)" d="M10 118 L30 100 L48 120 L68 99 L86 121 L106 100 L124 120 L142 102 L150 116 C150 60 116 8 80 8 C44 8 10 60 10 118Z"/></svg><svg viewBox="0 0 160 210" class="hk"><path pathLength="1" d="M10 118 L30 100 L48 120 L68 99 L86 121 L106 100 L124 120 L142 102 L150 116"/></svg></div><p>とりを よんでいます</p></div>
-<script>window.HATCH=function(p,t){var l=document.getElementById("load");if(p<(l._p||0))return;l._p=p;l.style.setProperty("--p",p);if(t)l.querySelector("p").textContent=t}</script>
+<div id="load"><div class="hatch"><svg viewBox="0 0 160 210" class="hb"><path d="M10 118 L30 100 L48 120 L68 99 L86 121 L106 100 L124 120 L142 102 L150 116 C150 178 122 204 80 204 C38 204 10 178 10 118Z" fill="#b99b6c"/></svg><div class="hc"><img alt="" src="<!--CHICK-->"></div><svg viewBox="0 0 160 210" class="hf"><defs><radialGradient id="eg" gradientUnits="userSpaceOnUse" cx="58" cy="70" r="140"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#f3e4c6"/><stop offset="1" stop-color="#cfb383"/></radialGradient></defs><path fill="url(#eg)" d="M10 118 L30 100 L48 120 L68 99 L86 121 L106 100 L124 120 L142 102 L150 116 C150 178 122 204 80 204 C38 204 10 178 10 118Z"/></svg><svg viewBox="0 0 160 210" class="ht"><path fill="url(#eg)" d="M10 118 L30 100 L48 120 L68 99 L86 121 L106 100 L124 120 L142 102 L150 116 C150 60 116 8 80 8 C44 8 10 60 10 118Z"/></svg><svg viewBox="0 0 160 210" class="hk"><path pathLength="1" d="M10 118 L30 100 L48 120 L68 99 L86 121 L106 100 L124 120 L142 102 L150 116"/></svg></div><p><ruby>鳥<rt>とり</rt></ruby>を<ruby>呼<rt>よ</rt></ruby>んでいます</p></div>
+<script>try{var m=JSON.parse(localStorage.getItem("tsuntsun")||"{}").moji,q=document.querySelector("#load p");if(m===0)q.textContent="とりを よんでいます";if(m===2)q.textContent="鳥を呼んでいます"}catch(e){}window.HATCH=function(p,t){var l=document.getElementById("load");if(p<(l._p||0))return;l._p=p;l.style.setProperty("--p",p);if(t)l.querySelector("p").textContent=t}</script>
 <!--SCRIPT-->
 </body></html>

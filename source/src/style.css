@@ -147,3 +147,14 @@ body:not(.hiyoko) #kana{font-size:min(6vw,82px,calc(var(--sh,100vh)*.125))}body:
 }
 @media (max-height:520px){h1{font-size:9.5vh;font-size:min(7vw,16vh)}#lead{display:none}#go{position:relative;left:auto;top:auto}.bird{width:12vh;min-width:78px}.big{font-size:19px;padding:9px 28px}#perch::before{bottom:58px;height:18px}}
 @media (prefers-reduced-motion:reduce){.key.on{animation:none}.bird img{transition:none}}
+
+/* ふりがな */
+rt{font-size:max(.5em,9px);font-weight:900;letter-spacing:0;line-height:1.1;user-select:none;-webkit-user-select:none}
+body{word-break:keep-all;overflow-wrap:anywhere}
+#kana rt{font-size:.46em}#kana rt .c{text-decoration-thickness:.1em;text-underline-offset:.08em}
+#resbox dd small{font-size:.62em}
+body[data-moji="1"] #lead{line-height:1.95;margin-top:10px}
+@media (min-aspect-ratio:1/1){body[data-moji="1"] #go{top:calc(clamp(18px,4.5vh,52px) + 2.04*clamp(40px,7.2vw,112px) + 5.4*clamp(17px,1.75vw,25px))}}
+body.hiyoko #kana.rb{font-size:min(12vw,calc((100vh - var(--kbh))*.25))}body.hiyoko #kana.rb.long{font-size:min(8vw,calc((100vh - var(--kbh))*.21))}
+#title:has(~#set.on) header,#title:has(~#set.on) #go{visibility:hidden}
+body[data-moji="1"].hiyoko #finger em{display:inline-block;padding:.12em .45em .12em;line-height:1.1;vertical-align:baseline}

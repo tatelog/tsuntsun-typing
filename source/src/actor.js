@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { clamp, mix, smooth, rng } from './sdf.js';
 const V3=THREE.Vector3;
 const CFG={
-  hiyoko:{scale:1.12,x:-.36,z:.0,yaw:-.95,feed:.92,peckT:.30,hop:.20,hops:3,flapHz:15,lunge:.80,wingLunge:.6,fluff:.45,near:1.75,idle:1.1,bellyMax:.27},
-  kinka:{scale:1.06,x:-.42,z:-.05,yaw:-.88,feed:.98,peckT:.26,hop:.26,hops:3,flapHz:15,lunge:1,wingLunge:.25,fluff:.55,near:1.3,idle:1.2,bellyMax:.27},
-  inko:{scale:.98,x:-.46,z:-.05,yaw:-.88,feed:1.10,peckT:.30,hop:.16,hops:2,flapHz:11,lunge:1,wingLunge:.45,fluff:.5,near:1.15,idle:.9,bellyMax:.27},
-  niwatori:{scale:.80,x:-.62,z:-.15,yaw:-.72,feed:1.42,peckT:.32,hop:.20,hops:2,flapHz:7,lunge:1.25,wingLunge:1,fluff:.35,near:.86,idle:1,bellyMax:.27},
+  hiyoko:{scale:1.12,x:-.36,z:.0,yaw:-.95,feed:.92,peckT:.30,hop:.20,hops:3,flapHz:7,lunge:.80,wingLunge:.6,fluff:.45,near:1.75,idle:1.1,bellyMax:.27},
+  kinka:{scale:1.06,x:-.42,z:-.05,yaw:-.88,feed:.98,peckT:.26,hop:.26,hops:3,flapHz:7,lunge:1,wingLunge:.25,fluff:.55,near:1.3,idle:1.2,bellyMax:.27},
+  inko:{scale:.98,x:-.46,z:-.05,yaw:-.88,feed:1.10,peckT:.30,hop:.16,hops:2,flapHz:6,lunge:1,wingLunge:.45,fluff:.5,near:1.15,idle:.9,bellyMax:.27},
+  niwatori:{scale:.80,x:-.62,z:-.15,yaw:-.72,feed:1.42,peckT:.32,hop:.20,hops:2,flapHz:4.6,lunge:1.25,wingLunge:1,fluff:.35,near:.86,idle:1,bellyMax:.27},
 };
 const KEYS=['pitch','roll','yaw','neck','neckYaw','stretch','headPitch','headYaw','headRoll','jaw','tail','tailFan','tailYaw','wing','fluff','hackle','bx','by','bz','wingDroop'];
 const RATE={headYaw:20,headPitch:20,headRoll:16,neck:16,neckYaw:16,jaw:40,pitch:13,wing:20,fluff:9,hackle:12,stretch:16,tail:14,tailFan:12,wingDroop:9};
@@ -65,13 +65,13 @@ export class Actor{
         T.pitch=.10;
       }else if(a.n==='sing'){
         const w=smooth(0,.12,u)*(1-smooth(.88,1,u));T.headRoll=0;T.headYaw=0;T.neckYaw=0;
-        if(this.id==='niwatori'){const f=a.t<.62?1:0;T.wing=f;flap=.3+Math.sin(a.t*5.2*Math.PI*2)*.9;T.neck=.30*w;T.stretch=.17*w;T.headPitch=.52*w;T.pitch=.22*w;T.jaw=a.t>.62?(.55*fx.voice()):.1;T.hackle=.30*w;T.tail=.1;yaw=c.yaw+.1}
+        if(this.id==='niwatori'){const f=a.t<.62?1:0;T.wing=f;flap=.3+Math.sin(a.t*4.2*Math.PI*2)*.9;T.neck=.30*w;T.stretch=.17*w;T.headPitch=.52*w;T.pitch=.22*w;T.jaw=a.t>.62?(.55*fx.voice()):.1;T.hackle=.30*w;T.tail=.1;yaw=c.yaw+.1}
         else{T.stretch=.05*w;T.headPitch=.2*w+Math.sin(a.t*26)*.05;T.jaw=(.18+.22*Math.sin(a.t*38))*w;T.fluff=.24*w;yaw=c.yaw+Math.sin(a.t*7)*.28*w-.3*w;y=Math.abs(Math.sin(a.t*7))*.09*w;tuck=.3*Math.abs(Math.sin(a.t*7))*w;T.wingDroop=.25*w;if(this.id==='inko'){T.neck=Math.sin(a.t*20)*.36*w;T.wing=.12*w}}
       }else if(a.n==='lunge'){
         const face=-Math.PI/2;const s=a.t;const pre=smooth(0,.12,s),go=smooth(.12,.25,s)**1.4,back=smooth(.38,a.d,s);const hold=go*(1-back);
         yaw=mix(c.yaw,face+Math.atan2(a.pt.x-this.home.x,a.pt.z-this.home.z)*1,pre*(1-back*.9));
         T.neck=mix(.35*pre,-.25,go)*(1-back);T.pitch=mix(.16*pre,-.10,go)*(1-back);T.stretch=mix(-.03*pre,.14*(this.id==='niwatori'?1.2:.6),go)*(1-back);T.headPitch=mix(.0,.22,go)*(1-back);T.headYaw=T.neckYaw=T.headRoll=0;
-        T.jaw=(s<.25?.62*smooth(.04,.16,s):.12)*(1-back);T.fluff=c.fluff*pre*(1-back*.8);T.hackle=.75*pre*(1-back*.7);T.wing=c.wingLunge*go*(1-back);flap=.35+Math.sin(s*30)*.35;T.tailFan=.7*hold;p.blink=0;tuck=hold*.55;
+        T.jaw=(s<.25?.62*smooth(.04,.16,s):.12)*(1-back);T.fluff=c.fluff*pre*(1-back*.8);T.hackle=.75*pre*(1-back*.7);T.wing=c.wingLunge*go*(1-back);flap=.35+Math.sin(s*24)*.35;T.tailFan=.7*hold;p.blink=0;tuck=hold*.55;
         // くちばしの先が画面のガラスに当たる位置へ
         const tip=this.b.tip().multiplyScalar(c.scale).applyAxisAngle(new V3(0,1,0),this.yaw);const L=a.pt.clone().sub(tip);const jab=1-.09*Math.sin(clamp((s-.25)/.13)*Math.PI);
         const q=new V3().lerpVectors(s<.25?a.from:this.home,L,(s<.25?go:(1-back)*jab)*Math.min(1,a.power));direct=q;

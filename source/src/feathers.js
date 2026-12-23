@@ -108,8 +108,15 @@ float patMask(float pid,vec2 f,float r){
 const FRAG_COL=`
   vec4 fx=texture2D(uAtlas,vec2((floor(vB.w+.5)+clamp(vF.x*.5+.5,.012,.988))*.25,clamp(vF.y,.01,.99)));
   float tone=fx.g; float pm=patMask(vA.w,vF,vRnd);
+  // 1画素に羽の大部分が入るほど小さく映る時は、模様をならして ちらつきを防ぐ
+  float fd=0.;
+#ifndef DEPTH_PACKING
+  vec2 gx=dFdx(vF),gy=dFdy(vF);fd=smoothstep(.07,.34,sqrt(max(dot(gx,gx),dot(gy,gy))));
+  float pa=vA.w<.5?0.:vA.w<1.5?.46:vA.w<2.5?.55:vA.w<3.5?.38:vA.w<4.5?.5:vA.w<5.5?.15:vA.w<6.5?.45:vA.w<7.5?.45:.5;
+  pm=mix(pm,pa,fd*.8);tone=mix(tone,.5,fd*.8);
+#endif
   vec3 fc=mix(vA.rgb,vB.rgb,pm);
-  fc*=(.62+.76*tone)*mix(uRoot,1.,smoothstep(.05,.75,vF.y))*(.93+.14*vRnd);
+  fc*=(.62+.76*tone)*mix(mix(uRoot,1.,smoothstep(.05,.75,vF.y)),mix(uRoot,1.,.5),fd*.8)*(.93+.14*vRnd);
   diffuseColor=vec4(fc,fx.r*1.25);
 `;
 export function featherMaterial(uniforms,o={}){
@@ -135,7 +142,7 @@ export function featherMaterial(uniforms,o={}){
         outgoingLight+=uFlash;
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey=()=>'feather1';
+  m.customProgramCacheKey=()=>'feather2';
   const d=new THREE.MeshDepthMaterial({side:THREE.DoubleSide,alphaTest:.42});
   d.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U);

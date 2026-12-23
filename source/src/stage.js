@@ -50,13 +50,16 @@ export class Stage{
   prepare(){const s=this.cur,c=s.actor.c;if(s.mates.length>=this.maxMates)return;const F=new V3(c.feed,0,.04).applyAxisAngle(new V3(0,1,0),c.yaw).multiplyScalar(c.scale).add(new V3(c.x,0,c.z));
     while(s.mates.length<this.maxMates){const i=s.mates.length,[deg,k]=SPOT[i],r=deg*Math.PI/180,sc=c.scale*[.94,.9,.97,.92][i],D=c.feed*sc*k*(s.id==='hiyoko'?.86:s.id==='niwatori'?.9:1),x=F.x+Math.cos(r)*D,z=F.z+Math.sin(r)*D;
       const b=new Bird(s.bird.sp,this.q,s.bird),a=new Actor(b,s.grains,s.id,{x,z,yaw:-Math.atan2(F.z-z,F.x-x),scale:sc,seed:200+i*17,near:c.near*(1.5+.25*i),peckT:c.peckT*(1+.12*i)});
-      a.group.visible=false;s.S.add(a.group);const ao=s.ao.clone();ao.material=s.ao.material.clone();ao.visible=false;s.S.add(ao);a.ao=ao;if(s.actor.ox)a.setX(s.actor.ox);a.update(.016,NOFX);s.mates.push(a)}}
-  addMate(){const s=this.cur;if(s.flock>=Math.min(s.mates.length,this.maxMates))return false;const a=s.mates[s.flock++];a.group.visible=true;a.enter();a.bellyT=.2;return true}
+      a.group.visible=false;s.S.add(a.group);const ao=s.ao.clone();ao.material=s.ao.material.clone();ao.visible=false;s.S.add(ao);a.ao=ao;if(s.actor.ox)a.setX(s.actor.ox);a.update(.016,NOFX);s.mates.push(a)}
+    // 一度だけ裏で描いてGPUへ送っておく（登場の瞬間に引っかからないように）。直後に普段の絵で上書きする
+    const vis=s.mates.map(a=>a.group.visible);for(const a of s.mates)a.group.visible=true;this.render();s.mates.forEach((a,i)=>a.group.visible=vis[i]);this.render()}
+  shade(m){const o=m.ao,k=m.c.scale;o.position.set(m.pos.x+.02,.003,m.pos.z+.05);o.scale.set(1.75*k,1,1.15*k);o.material.opacity=.62*clamp(1-m.pos.y*1.4)*clamp((1.7-m.pos.z)/.6);o.visible=o.material.opacity>.004}
+  addMate(){const s=this.cur;if(s.flock>=Math.min(s.mates.length,this.maxMates))return false;const a=s.mates[s.flock++];a.enter();a.bellyT=.2;a.update(.001,NOFX);a.group.visible=true;this.shade(a);return true}
   clearMates(){const s=this.cur;if(!s)return;s.flock=0;for(const a of s.mates){a.group.visible=false;a.ao.visible=false}}
   live(){const s=this.cur;return s.mates.slice(0,s.flock)}
   async show(id){const s=await this.load(id);this.cur=s;this.bgU.map.value=s.bg;this.resize();return s}
   resize(){
-    const W=this.cv.clientWidth||1,H=this.cv.clientHeight||1;this.r.setPixelRatio(this.dpr);this.r.setSize(W,H,false);this.W=W;this.H=H;
+    const W=this.cv.clientWidth||1,H=this.cv.clientHeight||1;this.dirty=true;this.W=W;this.H=H;
     const f=this.fit,bx=f.bx||0,s=this.cur;if(s){s.actor.setX(bx);for(const a of s.mates)a.setX(bx);const L=LIGHT[s.id];s.sun.position.set(...L.d).normalize().multiplyScalar(9).add(new V3(bx,.8,.6));s.sun.target.position.set(bx,.8,.6)}let Hp=Math.max(f.h*H/.40,W/1.6/2.4,H*1.035);this.Hp=Hp;this.Wp=Hp*1.6;
     const v=new V3((f.wx??.08)+bx,1.08,0);this.cam.clearViewOffset();this.cam.aspect=1.6;this.cam.updateProjectionMatrix();this.cam.updateMatrixWorld();v.project(this.cam);
     const px=(v.x*.5+.5)*this.Wp,py=(.5-v.y*.5)*Hp,m=Hp*.015;
@@ -73,11 +76,11 @@ export class Stage{
   screen(v){const p=v.clone().project(this.cam);return[(p.x*.5+.5),(.5-p.y*.5)]}
   update(dt,fx){
     const s=this.cur;if(!s)return;this.t+=dt;s.actor.update(dt,fx);for(const m of this.live()){if(m.wait&&(m.wait.t-=dt)<0){m.angry(null,m.wait.pt,1);m.wait=null}m.update(dt,{...NOFX,voice:fx.voice})}s.grains.update(dt,s.actor.tipWorld());
-    for(const m of this.live()){const o=m.ao,k=m.c.scale;o.position.set(m.pos.x+.02,.003,m.pos.z+.05);o.scale.set(1.75*k,1,1.15*k);o.material.opacity=.62*clamp(1-m.pos.y*1.4);o.visible=m.pos.z<1.2}
-    const a=s.actor,h=clamp(1-a.pos.y*1.4,.0,1),k=a.c.scale;s.ao.position.x=a.pos.x+.02;s.ao.position.z=a.pos.z+.05;s.ao.scale.set(1.75*k,1,1.15*k);s.ao.material.opacity=.62*h;s.ao.visible=a.pos.z<1.2;
+    for(const m of this.live())this.shade(m);
+    const a=s.actor,h=clamp(1-a.pos.y*1.4,.0,1),k=a.c.scale;s.ao.position.x=a.pos.x+.02;s.ao.position.z=a.pos.z+.05;s.ao.scale.set(1.75*k,1,1.15*k);s.ao.material.opacity=.62*h*clamp((1.7-a.pos.z)/.6);
     if(this.shake>0){this.shake=Math.max(0,this.shake-dt*3.2);const q=this.shake*this.shake*this.H*.030;this.view(Math.sin(this.t*71)*q,Math.cos(this.t*83)*q)}else if(this._s){this.view(0,0)}this._s=this.shake>0;
   }
-  render(){const s=this.cur;if(!s)return;this.r.clear();this.r.render(this.bgS,this.cam);this.r.render(s.S,this.cam)}
+  render(){const s=this.cur;if(!s)return;if(this.dirty){this.dirty=false;const k=[this.W,this.H,this.dpr].join();if(k!==this._k){this._k=k;this.r.setPixelRatio(this.dpr);this.r.setSize(this.W,this.H,false)}}this.r.clear();this.r.render(this.bgS,this.cam);this.r.render(s.S,this.cam)}
   // 重い端末では解像度を自動で下げる
   perf(ms){const f=this.frames;f.push(ms);if(f.length<50)return;f.sort((a,b)=>a-b);const m=f[25];f.length=0;
     if(m>24&&this.dpr>.7){this.dpr=Math.max(.7,this.dpr*.82);this.resize()}else if(m>30&&!this.low){this.low=1;for(const k in this.sets){const q=this.sets[k].sun.shadow;q.mapSize.set(1024,1024);q.map?.dispose();q.map=null}}}

@@ -1,4 +1,5 @@
-// 音はすべてその場で合成（音声ファイルなし）
+import VO from './voices.json';
+// 効果音と音楽はその場で合成、鳴き声は録音
 let A,out,bus,mus,nb;
 export const snd={on:true,bgm:true};
 export function audioInit(){
@@ -7,7 +8,7 @@ export function audioInit(){
   nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // ひかえめな残響
   const ir=A.createBuffer(2,A.sampleRate*.7,A.sampleRate);for(let c=0;c<2;c++){const b=ir.getChannelData(c);for(let i=0;i<b.length;i++)b[i]=(Math.random()*2-1)*Math.pow(1-i/b.length,3.4)}
-  const cv=A.createConvolver();cv.buffer=ir;const g=A.createGain();g.gain.value=.16;bus.connect(cv);cv.connect(g);g.connect(out);if(A.state==='suspended')A.resume()}
+  const cv=A.createConvolver();cv.buffer=ir;const g=A.createGain();g.gain.value=.16;bus.connect(cv);cv.connect(g);g.connect(out);loadVoices();if(A.state==='suspended')A.resume()}
 const ok=()=>A&&snd.on&&A.state==='running';
 const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)};
 function tone(type,f,t,d,v,o={}){const s=A.createOscillator(),g=A.createGain();s.type=type;(Array.isArray(f)?f:[f]).forEach((x,i,a)=>i?s.frequency.exponentialRampToValueAtTime(x,t+d*(o.at?o.at[i]:i/(a.length-1))):s.frequency.setValueAtTime(x,t));
@@ -15,31 +16,15 @@ function tone(type,f,t,d,v,o={}){const s=A.createOscillator(),g=A.createGain();s
   env(g,t,o.a??.006,v,d);let n=s;for(const[ty,fr,q,gn]of o.f||[]){const b=A.createBiquadFilter();b.type=ty;b.frequency.value=fr;b.Q.value=q;if(gn)b.gain.value=gn;n.connect(b);n=b}n.connect(g);g.connect(o.to||bus);s.start(t);s.stop(t+d+.05)}
 function noise(t,d,v,f,q=1,type='bandpass'){const s=A.createBufferSource();s.buffer=nb;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=A.createGain();env(g,t,.002,v,d);s.connect(b);b.connect(g);g.connect(bus);s.start(t,Math.random()*.8);s.stop(t+d+.02)}
 const R=(a,b)=>a+Math.random()*(b-a);
-const VOICE={
-  hiyoko:{ // ピヨピヨ
-    happy(t){for(let i=0;i<4;i++){const q=t+i*.13,f=R(3000,3500);tone('sine',[f,f*1.28,f*.92],q,.10,.16,{at:[0,.35,1]});tone('sine',[f*2,f*2.5,f*1.8],q,.08,.025,{at:[0,.35,1]})}},
-    call(t){const f=R(3500,3900);tone('sine',[f,f*.72],t,.14,.13)},
-    angry(t){tone('sine',[4300,2900],t,.13,.2);tone('sine',[4500,2700],t+.15,.16,.2)},
-    sing(t){for(let i=0;i<12;i++){const f=R(2900,3700);tone('sine',[f,f*1.25,f*.9],t+i*.15,.11,.15,{at:[0,.4,1]})}}},
-  kinka:{ // ミッ ミッ プププ
-    n(t,f,d,v=.13){tone('sawtooth',[f*.94,f,f*.9],t,d,v,{at:[0,.3,1],f:[['highpass',1500,.7],['peaking',3300,1.6,14],['lowpass',6500,.6]]})},
-    happy(t){[[0,690,.09],[.12,690,.09],[.24,760,.07],[.33,640,.13]].forEach(([a,f,d])=>this.n(t+a,f,d))},
-    call(t){this.n(t,R(620,720),.10,.09)},
-    angry(t){noise(t,.16,.35,3600,1.2);for(let i=0;i<4;i++)this.n(t+i*.05,520,.045,.16)},
-    sing(t){for(let r=0;r<3;r++)[[0,690,.07],[.09,690,.07],[.19,900,.05],[.26,560,.12],[.40,1150,.06],[.48,640,.09],[.59,740,.06]].forEach(([a,f,d])=>this.n(t+r*.7+a,f,d,.14))}},
-  inko:{ // ピュルピュル ギャッ
-    w(t,f,d,v=.1){tone('triangle',[f,f*1.35,f*.85],t,d,v,{at:[0,.4,1],vib:[R(38,60),R(180,420)],f:[['bandpass',3000,.6]]})},
-    happy(t){for(let i=0;i<7;i++)this.w(t+i*.085,R(2100,3300),R(.05,.1),.22)},
-    call(t){this.w(t,R(2300,3000),.08,.13);this.w(t+.1,R(2300,3000),.07,.12)},
-    angry(t){for(const o of[0,.13]){tone('sawtooth',[1500,1900,1200],t+o,.13,.2,{vib:[90,350],f:[['bandpass',2600,.8]]});noise(t+o,.12,.3,3000,.8)}},
-    sing(t){for(let i=0;i<24;i++)this.w(t+i*.085,R(1900,3500),R(.04,.12),R(.12,.24))}},
-  niwatori:{ // コッコッ コケコッコー
-    c(t,f,d,v=.22){tone('sawtooth',[f,f*1.12,f*.7],t,d,v,{at:[0,.25,1],f:[['peaking',950,2.2,12],['peaking',2100,3,9],['lowpass',4200,.7]]});noise(t,d*.5,.05,1400,1)},
-    happy(t){[0,.13,.26].forEach((a,i)=>this.c(t+a,R(330,370),.07));this.c(t+.42,520,.22)},
-    call(t){this.c(t,R(250,310),.075,.15)},
-    angry(t){this.c(t,560,.10,.3);this.c(t+.12,760,.24,.34);noise(t+.12,.2,.14,2200,.8)},
-    sing(t){const f=[['peaking',1000,2,13],['peaking',2300,3,10],['lowpass',4600,.7]];t+=.62;tone('sawtooth',[430,560,520],t,.17,.26,{f});tone('sawtooth',[620,700,640],t+.19,.13,.26,{f});tone('sawtooth',[640,860,900,880],t+.34,.36,.3,{at:[0,.25,.6,1],a:.03,f});tone('sawtooth',[820,960,900,640,430],t+.72,.95,.3,{at:[0,.12,.5,.8,1],a:.03,vib:[7,9],f})}},
-};
+// 鳴き声：実際の録音（インコのみ合成）。前の声が残っていたら短く切って重ならないようにする
+const BUF={};let cur=null;
+export let voicesReady=null;
+function loadVoices(){if(voicesReady)return voicesReady;return voicesReady=Promise.all(Object.entries(VO).flatMap(([b,o])=>Object.entries(o).map(async([k,d])=>{const s=atob(d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  try{(BUF[b]=BUF[b]||{})[k]=await new Promise((y,n)=>{const p=A.decodeAudioData(u.buffer,y,n);if(p&&p.catch)p.catch(n)})}catch{}})))}
+const VG={happy:.8,call:.6,angry:1,sing:1};
+const vox=(b,k)=>t=>{const f=BUF[b]&&BUF[b][k];if(!f)return;if(cur&&cur.end>t){if(cur.k==='sing')return;try{cur.g.gain.setTargetAtTime(0,t,.015);cur.s.stop(t+.08)}catch{}}
+  const s=A.createBufferSource(),g=A.createGain();s.buffer=f;s.playbackRate.value=k==='sing'?1:1+(Math.random()-.5)*.08;g.gain.value=VG[k];s.connect(g);g.connect(bus);s.start(t);cur={s,g,k,end:t+f.duration}};
+const VOICE={};for(const b in VO){VOICE[b]={};for(const k in VO[b])VOICE[b][k]=vox(b,k)}
 const lastV={t:0};
 export const sfx={
   key(){if(!ok())return;const t=A.currentTime;noise(t,.03,.10,2400,1.2);tone('sine',[R(880,940),R(620,680)],t,.05,.05)},
@@ -48,7 +33,7 @@ export const sfx={
   word(id){if(!ok())return;const t=A.currentTime;[784,988,1319].forEach((f,i)=>tone('triangle',f,t+i*.055,.16,.10));VOICE[id].happy(t+.08)},
   call(id){if(ok())VOICE[id].call(A.currentTime)},
   angry(id){if(ok())VOICE[id].angry(A.currentTime)},
-  sing(id){if(ok())VOICE[id].sing(A.currentTime+.05)},
+  sing(id){if(ok())VOICE[id].sing(A.currentTime+(id==='niwatori'?.56:.05))},
   hit(id,p=1){if(!ok())return;const t=A.currentTime,w={hiyoko:.35,kinka:.7,inko:.85,niwatori:1.2}[id]*p;tone('sine',[260-60*w,70],t,.16,.5*w);noise(t,.05,.55*w,1500,.9);noise(t,.016,.6*w,5200,.8);if(w>.6)for(let i=0;i<5;i++)tone('sine',R(3200,7400),t+.01+R(0,.05),R(.08,.22),.03*w)},
   tick(){if(ok())tone('square',1050,A.currentTime,.05,.05,{f:[['lowpass',2600,.7]]})},
   count(n){if(!ok())return;const t=A.currentTime;n?tone('triangle',659,t,.16,.2):[784,1047,1319].forEach(f=>tone('triangle',f,t,.4,.14))},

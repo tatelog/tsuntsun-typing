@@ -15,4 +15,4 @@ def build(pkg,name,w,out,cs):
     print(out,len(parts),'missing',''.join(map(chr,need)))
     m=merge.Merger().merge(parts) if len(parts)>1 else TTFont(parts[0]);m.flavor='woff2';m.save(f'fonts/{out}.woff2')
 build('zen-maru-gothic','zen-maru-gothic',900,'zmg9',chars);build('zen-maru-gothic','zen-maru-gothic',700,'zmg7',chars)
-build('dela-gothic-one','dela-gothic-one',400,'dgo',set('つんつんタイピング0123456789つぶびょうガブッドスッつんっおしまい！+ '))
+build('dela-gothic-one','dela-gothic-one',400,'dgo',set('つんつんタイピング0123456789つぶびょうガブッドスッつんっおしまい！+なかまがきた '))

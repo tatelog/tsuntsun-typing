@@ -51,7 +51,7 @@ export class Grains{
   // くちばし近くの粒を食べる
   eat(tip,n){
     const g=this.items.filter(o=>o.s===2);g.sort((a,b)=>a.p.distanceToSquared(tip)-b.p.distanceToSquared(tip));const r=g.slice(0,n);
-    for(const o of r){this.bump(o.cell,-o.k.r);this.ground--;o.s=3;o.t=0;o.from=o.p.clone()}return r.length}
+    for(const o of r){this.bump(o.cell,-o.k.r);this.ground--;o.s=3;o.t=0;o.from=o.p.clone();o.to=tip.clone()}return r.length}
   target(){const g=this.items.filter(o=>o.s===2);return g.length?g[(this.R()*g.length)|0].p:null}
   clear(){for(const o of[...this.items])this.remove(o);this.h.fill(0);this.ground=0;this.tr=null;this.treat.visible=false}
   throwTreat(from,to,T=.5){this.tr={p:from.clone(),v:new THREE.Vector3().subVectors(to,from).divideScalar(T).add(new THREE.Vector3(0,.5*9.5*T,0)),t:0,T};this.treat.visible=true;this.treat.scale.setScalar(1)}
@@ -64,7 +64,7 @@ export class Grains{
         if(o.p.y<fl&&o.v.y<0){o.p.y=fl;if(o.b<2&&Math.abs(o.v.y)>.7){if(!o.b&&this.onLand)this.onLand();o.b++;o.v.y*=-.32;o.v.x=o.v.x*.35+(this.R()-.5)*.5;o.v.z=o.v.z*.35+(this.R()-.5)*.5;o.w.multiplyScalar(.5)}
           else{o.s=2;o.cell=c;if(c>=0){this.bump(c,o.k.r)}this.ground++;_e.setFromQuaternion(o.q);o.q.setFromEuler(_e.set((this.R()-.5)*.5,_e.y,(this.R()-.5)*.5))}}
       }else if(o.s===2){if(o.done)continue;o.done=1}
-      else{o.t+=dt/.09;if(o.t>=1){this.remove(o);continue}o.p.lerpVectors(o.from,tip,o.t)}
+      else{o.t+=dt/.09;if(o.t>=1){this.remove(o);continue}o.p.lerpVectors(o.from,o.to,o.t)}
       s.setScalar(o.sc*(o.s===3?1-o.t*.6:1));m.compose(o.p,o.q,s);o.k.m.setMatrixAt(o.id,m);o.k.m.instanceMatrix.needsUpdate=true;
     }
     if(this.tr){const t=this.tr;t.t+=dt;if(t.t<t.T){t.v.y-=9.5*dt;t.p.addScaledVector(t.v,dt);if(t.t>t.T*.7)t.p.lerp(tip,(t.t/t.T-.7)/.3*.5);this.treat.position.copy(t.p);this.treat.rotation.set(t.t*9,t.t*6,t.t*3)}

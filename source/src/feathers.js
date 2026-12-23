@@ -159,6 +159,12 @@ export class FeatherSet{
     this.mesh=new THREE.Mesh(g,m);this.mesh.customDepthMaterial=d;this.mesh.frustumCulled=false;this.mesh.castShadow=this.mesh.receiveShadow=true;
   }
 }
+// 形はそのまま共有し、骨だけ別にした複製（仲間の鳥用）
+export function shareSet(src,uniforms,opt,own=[]){
+  const f=Object.create(FeatherSet.prototype);f.n=src.n;f.list=src.list;const g0=src.mesh.geometry;let g=g0;
+  if(own.length){g=new THREE.InstancedBufferGeometry();g.setIndex(g0.index);for(const k in g0.attributes)g.setAttribute(k,g0.attributes[k]);g.instanceCount=src.n;
+    for(const[n,k]of own){const a=new THREE.InstancedBufferAttribute(g0.attributes[k].array.slice(),g0.attributes[k].itemSize);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);f[n]=a}}
+  const{m,d}=featherMaterial(uniforms,opt);f.mesh=new THREE.Mesh(g,m);f.mesh.customDepthMaterial=d;f.mesh.frustumCulled=false;f.mesh.castShadow=false;f.mesh.receiveShadow=true;return f}
 export const lin=(hex)=>{const c=new THREE.Color(hex);return[c.r,c.g,c.b]};
 export function basisQuat(Y,Z){ // Y=羽の向き Z=外向き
   const X=[Y[1]*Z[2]-Y[2]*Z[1],Y[2]*Z[0]-Y[0]*Z[2],Y[0]*Z[1]-Y[1]*Z[0]];const l=Math.hypot(...X)||1;X[0]/=l;X[1]/=l;X[2]/=l;

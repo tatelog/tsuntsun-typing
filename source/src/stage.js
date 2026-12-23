@@ -11,6 +11,9 @@ const LIGHT={
   inko:{d:[-2.5,5.5,3.2],i:3.8,c:'#fff1da',sh:['#2a0c04',.50],env:1.45},
   niwatori:{d:[-4.5,3.0,2.8],i:4.6,c:'#ffdcae',sh:['#170c06',.52],env:1.6},
 };
+const NOFX={peck(){},hit(){},voice:()=>0};
+// 仲間の立ち位置：餌を囲む向き（度）と距離
+const SPOT=[[322,1.72],[176,1.72],[2,1.86],[272,1.95]];
 export class Stage{
   constructor(canvas,assets){
     this.assets=assets;this.cv=canvas;
@@ -38,14 +41,23 @@ export class Stage{
       const ct=document.createElement('canvas');ct.width=ct.height=128;const x=ct.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(.45,'rgba(255,255,255,.32)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
       const ao=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ct),color:L.sh[0],transparent:true,opacity:.62,depthWrite:false,toneMapped:false}));ao.position.y=.003;ao.renderOrder=-1;S.add(ao);
       const bird=new Bird(SPECIES[id](),this.q);const grains=new Grains(id);const actor=new Actor(bird,grains,id);S.add(actor.group,grains.group);
-      actor.update(.016,{peck(){},hit(){},voice:()=>0});
-      return this.sets[id]={id,S,bg,bird,grains,actor,ao,sun};
+      actor.update(.016,NOFX);
+      return this.sets[id]={id,S,bg,bird,grains,actor,ao,sun,mates:[],flock:0};
     })();
   }
+  get maxMates(){return this.low?1:this.mobile?2:4}
+  // 仲間を先に用意しておく（遊んでいる最中に固まらないように）
+  prepare(){const s=this.cur,c=s.actor.c;if(s.mates.length>=this.maxMates)return;const F=new V3(c.feed,0,.04).applyAxisAngle(new V3(0,1,0),c.yaw).multiplyScalar(c.scale).add(new V3(c.x,0,c.z));
+    while(s.mates.length<this.maxMates){const i=s.mates.length,[deg,k]=SPOT[i],r=deg*Math.PI/180,sc=c.scale*[.94,.9,.97,.92][i],D=c.feed*sc*k*(s.id==='hiyoko'?.86:s.id==='niwatori'?.9:1),x=F.x+Math.cos(r)*D,z=F.z+Math.sin(r)*D;
+      const b=new Bird(s.bird.sp,this.q,s.bird),a=new Actor(b,s.grains,s.id,{x,z,yaw:-Math.atan2(F.z-z,F.x-x),scale:sc,seed:200+i*17,near:c.near*(1.5+.25*i),peckT:c.peckT*(1+.12*i)});
+      a.group.visible=false;s.S.add(a.group);const ao=s.ao.clone();ao.material=s.ao.material.clone();ao.visible=false;s.S.add(ao);a.ao=ao;if(s.actor.ox)a.setX(s.actor.ox);a.update(.016,NOFX);s.mates.push(a)}}
+  addMate(){const s=this.cur;if(s.flock>=Math.min(s.mates.length,this.maxMates))return false;const a=s.mates[s.flock++];a.group.visible=true;a.enter();a.bellyT=.2;return true}
+  clearMates(){const s=this.cur;if(!s)return;s.flock=0;for(const a of s.mates){a.group.visible=false;a.ao.visible=false}}
+  live(){const s=this.cur;return s.mates.slice(0,s.flock)}
   async show(id){const s=await this.load(id);this.cur=s;this.bgU.map.value=s.bg;this.resize();return s}
   resize(){
     const W=this.cv.clientWidth||1,H=this.cv.clientHeight||1;this.r.setPixelRatio(this.dpr);this.r.setSize(W,H,false);this.W=W;this.H=H;
-    const f=this.fit,bx=f.bx||0,s=this.cur;if(s){s.actor.setX(bx);const L=LIGHT[s.id];s.sun.position.set(...L.d).normalize().multiplyScalar(9).add(new V3(bx,.8,.6));s.sun.target.position.set(bx,.8,.6)}let Hp=Math.max(f.h*H/.40,W/1.6*1.035,H*1.035);this.Hp=Hp;this.Wp=Hp*1.6;
+    const f=this.fit,bx=f.bx||0,s=this.cur;if(s){s.actor.setX(bx);for(const a of s.mates)a.setX(bx);const L=LIGHT[s.id];s.sun.position.set(...L.d).normalize().multiplyScalar(9).add(new V3(bx,.8,.6));s.sun.target.position.set(bx,.8,.6)}let Hp=Math.max(f.h*H/.40,W/1.6*1.035,H*1.035);this.Hp=Hp;this.Wp=Hp*1.6;
     const v=new V3((f.wx??.08)+bx,1.08,0);this.cam.clearViewOffset();this.cam.aspect=1.6;this.cam.updateProjectionMatrix();this.cam.updateMatrixWorld();v.project(this.cam);
     const px=(v.x*.5+.5)*this.Wp,py=(.5-v.y*.5)*Hp,m=Hp*.015;
     this.ox=clamp(px-f.cx*W,m,this.Wp-W-m);this.oy=clamp(py-f.cy*H,m,Hp-H-m);this.view(0,0);
@@ -53,12 +65,14 @@ export class Stage{
   view(dx,dy){const x=clamp(this.ox+dx,0,this.Wp-this.W),y=clamp(this.oy+dy,0,this.Hp-this.H);this.cam.setViewOffset(this.Wp,this.Hp,x,y,this.W,this.H);this.bgU.off.value.set(x/this.Wp,1-(y+this.H)/this.Hp,this.W/this.Wp,this.H/this.Hp)}
   // 画面上の点(0..1)を、カメラからの距離dの空間の点へ
   point(sx,sy,d){const v=new V3(sx*2-1,1-sy*2,.5).unproject(this.cam).sub(this.cam.position).normalize();return v.multiplyScalar(d).add(this.cam.position)}
-  toss(n,sx=.5,spread){const s=this.cur;s.grains.toss(this.point(clamp(sx,.1,.9),1.02,4.1),n,spread)}
+  toss(n,sx=.5,spread){const s=this.cur;spread=spread||.34+.13*s.flock;s.grains.toss(this.point(clamp(sx,.1,.9),1.02,4.1),n,spread)}
   treat(){const s=this.cur;s.grains.throwTreat(this.point(.5,1.05,4.0),s.actor.tipWorld(),.42)}
-  lunge(power=1,sx=.5,sy=.45){const a=this.cur.actor;a.angry(null,this.point(sx+(Math.random()-.5)*.14,sy+(Math.random()-.5)*.08,a.c.near*1.0*(this.Hp/this.H>1.6?1.35:1)),power)}
+  lunge(power=1,sx=.5,sy=.45){const a=this.cur.actor;a.angry(null,this.point(sx+(Math.random()-.5)*.14,sy+(Math.random()-.5)*.08,a.c.near*1.0*(this.Hp/this.H>1.6?1.35:1)),power);
+    this.live().forEach((m,i)=>{m.wait={t:.07+i*.07,pt:this.point(clamp(sx+[.27,-.27,.36,-.1][i],.06,.94),sy+[.06,.03,-.08,-.16][i],m.c.near)}})}
   screen(v){const p=v.clone().project(this.cam);return[(p.x*.5+.5),(.5-p.y*.5)]}
   update(dt,fx){
-    const s=this.cur;if(!s)return;this.t+=dt;s.actor.update(dt,fx);s.grains.update(dt,s.actor.tipWorld());
+    const s=this.cur;if(!s)return;this.t+=dt;s.actor.update(dt,fx);for(const m of this.live()){if(m.wait&&(m.wait.t-=dt)<0){m.angry(null,m.wait.pt,1);m.wait=null}m.update(dt,{...NOFX,voice:fx.voice})}s.grains.update(dt,s.actor.tipWorld());
+    for(const m of this.live()){const o=m.ao,k=m.c.scale;o.position.set(m.pos.x+.02,.003,m.pos.z+.05);o.scale.set(1.75*k,1,1.15*k);o.material.opacity=.62*clamp(1-m.pos.y*1.4);o.visible=m.pos.z<1.2}
     const a=s.actor,h=clamp(1-a.pos.y*1.4,.0,1),k=a.c.scale;s.ao.position.x=a.pos.x+.02;s.ao.position.z=a.pos.z+.05;s.ao.scale.set(1.75*k,1,1.15*k);s.ao.material.opacity=.62*h;s.ao.visible=a.pos.z<1.2;
     if(this.shake>0){this.shake=Math.max(0,this.shake-dt*3.2);const q=this.shake*this.shake*this.H*.030;this.view(Math.sin(this.t*71)*q,Math.cos(this.t*83)*q)}else if(this._s){this.view(0,0)}this._s=this.shake>0;
   }

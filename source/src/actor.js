@@ -11,16 +11,16 @@ const CFG={
 const KEYS=['pitch','roll','yaw','neck','neckYaw','stretch','headPitch','headYaw','headRoll','jaw','tail','tailFan','tailYaw','wing','fluff','hackle','bx','by','bz','wingDroop'];
 const RATE={headYaw:20,headPitch:20,headRoll:16,neck:16,neckYaw:16,jaw:40,pitch:13,wing:20,fluff:9,hackle:12,stretch:16,tail:14,tailFan:12,wingDroop:9};
 export class Actor{
-  constructor(bird,grains,id){
-    this.b=bird;this.g=grains;this.id=id;this.c=CFG[id];this.group=new THREE.Group();this.group.add(bird.group);this.R=rng(99);
+  constructor(bird,grains,id,mate=null){
+    this.b=bird;this.g=grains;this.id=id;this.c={...CFG[id],...(mate||{})};this.mate=mate;this.group=new THREE.Group();this.group.add(bird.group);this.R=rng(mate?mate.seed:99);
     this.home=new V3(this.c.x,0,this.c.z);this.reset();
   }
-  setX(o){if(this.ox===o)return;const d=o-(this.ox||0);this.ox=o;this.home.x=this.c.x+o;this.pos.x+=d;this.feed.x+=d;this.g.clear();this.g.setCenter(this.feed)}
+  setX(o){if(this.ox===o)return;const d=o-(this.ox||0);this.ox=o;this.home.x=this.c.x+o;this.pos.x+=d;this.feed.x+=d;if(!this.mate){this.g.clear();this.g.setCenter(this.feed)}}
   reset(){
     this.t=0;this.pos=this.home.clone();this.vy=0;this.yaw=this.c.yaw;this.look={y:0,p:0,r:0,next:0};this.blink={t:2,k:0};this.act=null;this.queue=[];this.peck=null;this.fed=0;this.belly=0;this.bellyT=0;this.anger=0;this.lid=0;
     this.yv=0;this.sleep=0;
     for(const k of KEYS)this.b.pose[k]=0;this.b.pose.belly=0;
-    const f=new V3(this.c.feed,0,.04).applyAxisAngle(new V3(0,1,0),this.c.yaw).multiplyScalar(this.c.scale).add(this.home);this.feed=f;this.g.setCenter(f);
+    const f=new V3(this.c.feed,0,.04).applyAxisAngle(new V3(0,1,0),this.c.yaw).multiplyScalar(this.c.scale).add(this.home);this.feed=f;if(!this.mate)this.g.setCenter(f);
   }
   tipWorld(){const v=this.b.tip();return v.applyMatrix4(this.b.group.matrixWorld)}
   start(a){this.act={...a,t:0};this.peck=null}
@@ -28,6 +28,7 @@ export class Actor{
   angry(cam,pt,power=1){
     if(this.act&&this.act.n==='lunge'){if(this.act.t>.30&&this.act.jabs<3){this.act.jabs++;this.act.t=.13;this.act.hit=false;this.act.from=this.pos.clone()}return}
     this.start({n:'lunge',d:.70,pt,cam,power,jabs:1,hit:false,from:this.pos.clone()});this.anger=Math.min(1,this.anger+.4)}
+  enter(){this.reset();if(this.ox){const o=this.ox;this.ox=0;this.home.x=this.c.x;this.setX(o)}this.pos.copy(this.home);this.pos.y=2.8;this.start({n:'enter',d:.85})}
   sing(){this.start({n:'sing',d:this.id==='niwatori'?2.3:2.2})}
   wonder(){this.look.r=(this.R()>.5?1:-1)*.5;this.look.next=this.t+.9}
   update(dt,fx){
@@ -48,14 +49,15 @@ export class Actor{
     const a=this.act;let direct=null;
     // ---- ついばみ ----
     if(!a||(a.n==='happy'&&a.t>.45&&this.g.ground>5)){if(a)this.act=null;
-      if(!this.peck&&this.g.ground>0){const q=this.g.target();if(q){const L=q.clone();const off=L.clone().sub(this.pos).applyAxisAngle(new V3(0,1,0),-this.yaw).multiplyScalar(1/c.scale);off.y=Math.max(off.y,.0)+.02;const s=this.b.solvePeck(off);this.peck={s,t:0,d:c.peckT*(this.g.ground>14?.78:1),e:false,from:this.pk||0}}}
+      if(!this.peck&&this.g.ground>0&&!this.c.far){const q=this.mate?this.feed.clone().add(new V3((this.R()-.5)*.3,0,(this.R()-.5)*.25)):this.g.target();if(q){const L=q.clone();const off=L.clone().sub(this.pos).applyAxisAngle(new V3(0,1,0),-this.yaw).multiplyScalar(1/c.scale);off.y=Math.max(off.y,.0)+.02;const s=this.b.solvePeck(off);this.peck={s,t:0,d:c.peckT*(this.g.ground>14?.78:1),e:false,from:this.pk||0}}}
     }
     if(this.peck){const q=this.peck;q.t+=dt/q.d;const u=q.t;k=u<.42?mix(q.from,1,smooth(0,.42,u)**1.3):u<.54?1:mix(1,this.g.ground>0?.42:0,smooth(.54,1,u));
       if(u>.40&&!q.e){q.e=true;const n=this.g.eat(this.tipWorld(),2+Math.floor(this.g.ground/7));this.fed+=n;fx.peck(n)}
       T.jaw=u<.40?.32*smooth(.05,.35,u):(u<.62?.05:.10+.10*Math.sin(u*40));if(u>=1){this.peck=null}}
     this.pk=k;
     if(a){a.t+=dt;const u=a.t/a.d;
-      if(a.n==='happy'){
+      if(a.n==='enter'){y=2.8*(1-u)**1.7+.001;tuck=1-smooth(.75,1,u);const w=1-smooth(.82,1,u);T.wing=w;flap=.5+Math.sin(a.t*c.flapHz*Math.PI*2)*.9;T.tailFan=w;T.pitch=.2*w;T.headYaw=T.neckYaw=0;rate=30}
+      else if(a.n==='happy'){
         const n=a.big?c.hops+2:c.hops,h=a.t*(n/a.d);const ph=h%1;y=h<n?Math.sin(ph*Math.PI)*c.hop*(a.big?1.25:1):0;tuck=Math.sin(ph*Math.PI)*.75;
         const w=smooth(0,.08,u)*(1-smooth(.78,.98,u));T.wing=w;flap=.35+Math.sin(a.t*c.flapHz*Math.PI*2)*.85;flapTip=-Math.cos(a.t*c.flapHz*Math.PI*2)*.35;
         T.headPitch=.25+Math.sin(a.t*18)*.12;T.headYaw=-.25*0;T.jaw=.22+.22*Math.sin(a.t*34);T.fluff=.12;T.tailFan=w;T.tail=.15;T.stretch=.05;T.headRoll=Math.sin(a.t*9)*.2;yaw=c.yaw-.35*w;T.headYaw=0;T.neckYaw=0;

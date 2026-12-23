@@ -4,10 +4,10 @@ const T={あ:'a',い:'i yi',う:'u wu whu',え:'e',お:'o',か:'ka ca',き:'ki',
 ぁ:'xa la',ぃ:'xi li',ぅ:'xu lu',ぇ:'xe le',ぉ:'xo lo',ゃ:'xya lya',ゅ:'xyu lyu',ょ:'xyo lyo',っ:'xtu ltu xtsu ltsu',ゔ:'vu','ー':'-','、':',','。':'.','！':'!','？':'?',
 きゃ:'kya',きゅ:'kyu',きょ:'kyo',しゃ:'sya sha',しゅ:'syu shu',しょ:'syo sho',ちゃ:'tya cha cya',ちゅ:'tyu chu cyu',ちょ:'tyo cho cyo',にゃ:'nya',にゅ:'nyu',にょ:'nyo',ひゃ:'hya',ひゅ:'hyu',ひょ:'hyo',みゃ:'mya',みゅ:'myu',みょ:'myo',りゃ:'rya',りゅ:'ryu',りょ:'ryo',ぎゃ:'gya',ぎゅ:'gyu',ぎょ:'gyo',じゃ:'zya ja jya',じゅ:'zyu ju jyu',じょ:'zyo jo jyo',びゃ:'bya',びゅ:'byu',びょ:'byo',ぴゃ:'pya',ぴゅ:'pyu',ぴょ:'pyo',
 ふぁ:'fa hwa',ふぃ:'fi hwi',ふぇ:'fe hwe',ふぉ:'fo hwo',てぃ:'thi',でぃ:'dhi',でゅ:'dhu',うぃ:'wi',うぇ:'we',うぉ:'who',ちぇ:'tye che cye',しぇ:'sye she',じぇ:'zye je jye',とぅ:'twu',どぅ:'dwu',ゔぁ:'va',ゔぃ:'vi',ゔぇ:'ve',ゔぉ:'vo'};
-const HEP={し:'shi',ち:'chi',つ:'tsu',ふ:'fu',じ:'ji',しゃ:'sha',しゅ:'shu',しょ:'sho',ちゃ:'cha',ちゅ:'chu',ちょ:'cho',じゃ:'ja',じゅ:'ju',じょ:'jo'};
+const HEP={し:'shi',ち:'chi',つ:'tsu',ふ:'fu',じ:'ji',しゃ:'sha',しゅ:'shu',しょ:'sho',ちゃ:'cha',ちゅ:'chu',ちょ:'cho',じゃ:'ja',じゅ:'ju',じょ:'jo',ちぇ:'che',しぇ:'she',じぇ:'je'};
 const KUN={ふぁ:'fa',じゃ:'ja',じゅ:'ju',じょ:'jo'};
 export const toHira=s=>s.replace(/[ァ-ヴ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
-export let style={hep:false};
+export const style={hep:true};
 function opts(k,i){ // [ローマ字, 次の位置, 正式か]
   const o=[],c=k[i],c2=k.substr(i,2);if(c===undefined)return o;
   if(/[a-z]/.test(c))return[[c,i+1]];

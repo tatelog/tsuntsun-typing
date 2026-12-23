@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Body, surfaceNets, V, clamp, mix, smooth, rng } from './sdf.js';
-import { FeatherSet, featherAtlas, lin, basisQuat, MAXB } from './feathers.js';
+import { FeatherSet, shareSet, featherAtlas, lin, basisQuat, MAXB } from './feathers.js';
 import { loft, tube, footGeo, eyeTexture, bumpNoise, mergeGeo } from './parts.js';
 
 const M4=THREE.Matrix4,V3=THREE.Vector3,Q=THREE.Quaternion;
@@ -8,14 +8,19 @@ const _m=new M4(),_q=new Q(),_e=new THREE.Euler();
 export const BONES=['body','neck1','neck2','neck3','head','tail','thighR','thighL','tarR','tarL','footR','footL','jaw'];
 
 export class Bird{
-  constructor(sp,quality=1){
+  constructor(sp,quality=1,src=null){
     this.sp=sp;this.group=new THREE.Group();this.quality=quality;
-    this.body=new Body(sp.prims);
+    this.body=src?src.body:new Body(sp.prims);
     this.mats={};this.world={};this.bi={};BONES.forEach((b,i)=>{this.mats[b]=new M4();this.world[b]=new M4();this.bi[b]=i});
     const arr=[];for(let i=0;i<MAXB;i++)arr.push(new M4());BONES.forEach((b,i)=>arr[i]=this.mats[b]);
     this.U={uBones:{value:arr},uFluff:{value:0},uHackle:{value:0},uTime:{value:0},uBelly:{value:0},uBellyC:{value:new V3(...sp.belly)},uWind:{value:1},uAtlas:{value:featherAtlas()},uRoot:{value:sp.root??.6},uIrid:{value:sp.irid??0},uSoft:{value:sp.soft??.5},uFlash:{value:new THREE.Color(0,0,0)}};
     this.pose={bx:0,by:0,bz:0,pitch:0,roll:0,yaw:0,neck:0,neckYaw:0,stretch:0,headPitch:0,headYaw:0,headRoll:0,jaw:0,tail:0,tailFan:0,tailYaw:0,wing:0,flap:0,wingDroop:0,fluff:0,hackle:0,belly:0,blink:0,footR:[0,0,0],footL:[0,0,0],legTuck:0};
-    this.buildSkin();this.buildFeathers();this.buildWings();this.buildTail();this.buildHead();this.buildLegs();
+    if(src){
+      const{m,d}=this.skinMat();this.skin=new THREE.Mesh(src.skin.geometry,m);this.skin.customDepthMaterial=d;this.skin.frustumCulled=false;this.skin.castShadow=this.skin.receiveShadow=true;this.group.add(this.skin);
+      this.fs=shareSet(src.fs,this.U,{rough:sp.rough});this.group.add(this.fs.mesh);this.shoulder=src.shoulder;
+      if(src.ws){this.wingN=src.wingN;this.ws=shareSet(src.ws,this.U,{rough:sp.wingRough??.62},[['pos','iPos'],['quat','iQuat'],['dim','iDim']]);this._w=-1;this.group.add(this.ws.mesh)}
+      if(src.ts){this.tailL=src.tailL;this.ts=shareSet(src.ts,this.U,{rough:sp.tail.rough??.5},[['quat','iQuat']]);this._f=null;this.group.add(this.ts.mesh)}
+    }else{this.buildSkin();this.buildFeathers();this.buildWings();this.buildTail()}this.buildHead();this.buildLegs();
     this.apply();
   }
   bones(p,sharp=16){const w=this.body.weights(p,sharp),bi=[0,0,0,0],bw=[0,0,0,0];w.forEach(([b,x],i)=>{bi[i]=this.bi[b];bw[i]=x});return{bi,bw}}

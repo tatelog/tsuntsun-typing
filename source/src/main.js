@@ -15,9 +15,9 @@ const M={
   niwatori:{n:'ニワトリ',l:'むずかしい',lead:'30びょう。ながい ぶんしょうに ちょうせん。\nつつかれると かなり いたい！',time:30,full:400,hit:'ドスッ',shake:1.25},
 };
 const load=()=>{try{return JSON.parse(localStorage.getItem('tsuntsun')||'{}')}catch{return{}}};
-const D=Object.assign({best:{},clear:[],se:true,bgm:true,voice:true,kb:null,last:'hiyoko'},load());
+const D=Object.assign({best:{},clear:[],se:true,bgm:true,talk:false,kb:null,last:'hiyoko'},load());
 const save=()=>{try{localStorage.setItem('tsuntsun',JSON.stringify(D))}catch{}};
-const applySet=()=>{snd.on=D.se;snd.bgm=D.bgm;snd.voice=D.voice;bgmVol()};applySet();
+const applySet=()=>{snd.on=D.se;snd.bgm=D.bgm;snd.voice=D.talk;bgmVol()};applySet();
 const touch=matchMedia('(pointer:coarse)').matches;
 const st=new Stage($('#cv'),window.ASSETS);const kb=new Keyboard($('#kbd'),k=>onKey(k,true));
 let scr='title',sel=ORDER.includes(D.last)?D.last:'hiyoko',G=null,step=0,held=new Set(),busy=false;
@@ -70,7 +70,7 @@ function steps(){let nx=STEPS.findIndex((_,i)=>!D.clear[i]);if(nx<0)nx=0;step=nx
 let cdT=0;
 function ready(){
   const s=st.cur;s.grains.clear();st.clearMates();s.actor.reset();held.clear();setTimeout(()=>{if(scr==='ready')st.prepare()},30);show('ready');const box=$('#readybox');clearInterval(cdT);
-  if(sel==='hiyoko'){box.innerHTML=`<div class="m">ひとさしゆびを <kbd id="kF" style="--c:${colorOf('f')}">F</kbd> と <kbd id="kJ" style="--c:${colorOf('j')}">J</kbd> に おこう。<br>ぽっちが めじるし。<br>りょうほう おすと スタート！</div>`;kb.setTarget(null);kb.keys.f.g.classList.add('on');kb.keys.j.g.classList.add('on');kb.keys.f.t.classList.add('on');kb.keys.j.t.classList.add('on');say('_start');return}
+  if(sel==='hiyoko'){box.innerHTML=`<div class="m">ひとさしゆびを <kbd id="kF" style="--c:${colorOf('f')}">F</kbd> と <kbd id="kJ" style="--c:${colorOf('j')}">J</kbd> に おこう。<br>ぽっちが めじるし。<br>りょうほう おすと スタート！</div>`;kb.setTarget(null);kb.keys.f.g.classList.add('on');kb.keys.j.g.classList.add('on');kb.keys.f.t.classList.add('on');kb.keys.j.t.classList.add('on');D.talk?say('_start'):sfx.call('hiyoko');return}
   let n=3;const f=()=>{if(scr!=='ready')return clearInterval(cdT);if(n===0){clearInterval(cdT);sfx.count(0);play();return}box.innerHTML=`<div class="n">${n}</div>`;sfx.count(n);n--};f();cdT=setInterval(f,TEST?60:800)}
 function readyKey(k){if(k!=='f'&&k!=='j')return;held.add(k);sfx.key();kb.press(k,true);$(k==='f'?'#kF':'#kJ')?.classList.add('dn');
   if(held.has('f')&&held.has('j')){for(const x of['f','j']){kb.keys[x].g.classList.remove('on');kb.keys[x].t.classList.remove('on')}setTimeout(play,TEST?0:260);held.clear()}}
@@ -127,15 +127,15 @@ function finish(){G.on=false;bgm(null);sfx.finish();pop('おしまい！','#ffc9
     $('#resbox').innerHTML=`${rec?'<div class="new">さいこう きろく！</div>':''}<div class="r1">${M[sel].n} ${st.cur.flock+1}わが たべたのは</div><div class="r2">${G.n}<small>つぶ</small></div><div class="r3">${nb(RANK[r])}</div><dl><div><dt>ただしさ</dt><dd>${ac}%</dd></div><div><dt>1びょうに</dt><dd>${sp}かい</dd></div><div><dt>つつかれた</dt><dd>${G.miss}かい</dd></div></dl><button class="big" id="again">もういちど</button><button class="sub" id="bk">とりを えらびなおす</button>`;
     $('#again').onclick=()=>{sfx.click();ready()};$('#bk').onclick=()=>{sfx.click();title()};show('result');st.cur.actor.sing();st.live().forEach(m=>m.happy(true));sfx.sing(sel)},TEST?30:1700)}
 function clearStep(){G.on=false;D.clear[step]=1;save();kb.setTarget(null);bgm(null);st.cur.actor.happy(true);sfx.finish();sfx.word('hiyoko');say(['_ok1',G.miss===0?'_all':'_ok2'],.95);
-  setTimeout(()=>{if(scr!=='play')return;const nx=step+1<STEPS.length;$('#resbox').innerHTML=`${HANA}<div class="r1">${STEPS[step].t}</div><div class="r3">${G.miss===0?'ぜんぶ せいかい！ はなまる！':'よくできました！ はなまる！'}</div>${nx?`<button class="big" id="again">つぎは「${STEPS[step+1].t}」</button>`:'<button class="big" id="again">キンカチョウに ちょうせん</button>'}<button class="sub" id="re">おなじのを もういちど</button><button class="sub" id="bk">おわる</button>`;
-    $('#again').onclick=async()=>{sfx.click();if(nx){step++;ready()}else{await pick('kinka');title()}};$('#re').onclick=()=>{sfx.click();ready()};$('#bk').onclick=()=>{sfx.click();title()};show('result');st.cur.actor.sing();setTimeout(()=>{if(scr==='result'&&sel==='hiyoko')sfx.sing('hiyoko')},2700)},TEST?30:1300)}
+  setTimeout(()=>{if(scr!=='play')return;const nx=step+1<STEPS.length;$('#resbox').innerHTML=`${HANA}<div class="hm">はなまる</div><div class="hs">「${STEPS[step].t}」 クリア${G.miss===0?'！ ぜんぶ せいかい':''}</div>${nx?`<button class="big" id="again">つぎは「${STEPS[step+1].t}」</button>`:'<button class="big" id="again">キンカチョウに ちょうせん</button>'}<button class="sub" id="re">おなじのを もういちど</button><button class="sub" id="bk">おわる</button>`;
+    $('#again').onclick=async()=>{sfx.click();if(nx){step++;ready()}else{await pick('kinka');title()}};$('#re').onclick=()=>{sfx.click();ready()};$('#bk').onclick=()=>{sfx.click();title()};show('result');st.cur.actor.sing();setTimeout(()=>{if(scr==='result'&&sel==='hiyoko')sfx.sing('hiyoko')},D.talk?2700:120)},TEST?30:1300)}
 function pause(){if(scr!=='play'||!G?.on)return;hush();bgm(null);show('pause')}
 $('#pausebtn').onclick=pause;$('#resume').onclick=()=>{sfx.click();show('play');bgm(sel)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
 // ---- せってい ----
-function settings(){const L=[['se','おと',['なし','あり']],['bgm','おんがく',['なし','あり']],['voice','よみあげ（ひよこ）',['なし','あり']],['kbv','キーボードを だす',['なし','あり']]];const v=k=>k==='kbv'?!!(D.kb??touch):D[k];
-  $('#setlist').innerHTML=L.map(([k,t,o])=>`<button data-k="${k}" aria-pressed="${v(k)}">${t}<span>${o[+v(k)]}</span></button>`).join('');for(const b of $('#setlist').children)b.onclick=()=>{const k=b.dataset.k;if(k==='kbv')D.kb=!v(k);else D[k]=!D[k];applySet();save();sfx.click();settings()}}
+function settings(){const L=[['se','おと',['なし','あり']],['bgm','おんがく',['なし','あり']],['talk','ひよこの こえ',['なきごえ','おしゃべり']],['kbv','キーボードを だす',['なし','あり']]];const v=k=>k==='kbv'?!!(D.kb??touch):D[k];
+  $('#setlist').innerHTML=L.map(([k,t,o])=>`<button data-k="${k}" ${k==='talk'?'class="seg"':`aria-pressed="${v(k)}"`}>${t}${k==='talk'?`<span class="two">${o.map((x,i)=>`<b class="${i===+v(k)?'on':''}">${x}</b>`).join('')}</span>`:`<span>${o[+v(k)]}</span>`}</button>`).join('');for(const b of $('#setlist').children)b.onclick=()=>{const k=b.dataset.k;if(k==='kbv')D.kb=!v(k);else D[k]=!D[k];applySet();save();sfx.click();if(k==='talk')D.talk?say('_ok1',.12):(hush(),sfx.call('hiyoko'));settings()}}
 $('#gear').onclick=()=>{audioInit();settings();show('set')};$('#setok').onclick=()=>{sfx.click();show('title')};
 
 // ---- つつかれた！ ----
@@ -170,9 +170,9 @@ let last=0;
 function frame(dt){st.update(dt,fx);tickGame(dt)}
 function loop(t){requestAnimationFrame(loop);const ms=t-last;last=t;if(ms<=0||document.hidden)return;let dt=Math.min(ms/1000,.1);const n=dt>.034?2:1;for(let i=0;i<n;i++)st.update(dt/n,fx);tickGame(Math.min(ms/1000,.25));st.render();if(ms<200)st.perf(ms)}
 (async()=>{
-  labels();const id=sel;try{if(document.fonts)await Promise.race([Promise.all([document.fonts.load('900 40px ZMG','あ'),document.fonts.load('40px DGO','つ')]),new Promise(r=>setTimeout(r,2500))]);
-    await st.show(id)}catch(e){console.error(e);$('#load p').textContent='この ブラウザでは 3Dを ひょうじ できませんでした。Chrome か Safari の あたらしい ものを ためしてね。';return}
-  show('title');$('#load').classList.add('off');if(!TEST)requestAnimationFrame(loop);window.READY=1;
+  labels();const id=sel;HATCH(.58);try{if(document.fonts)await Promise.race([Promise.all([document.fonts.load('900 40px ZMG','あ'),document.fonts.load('40px DGO','つ')]),new Promise(r=>setTimeout(r,2500))]);
+    HATCH(.68);st.onLoad=p=>HATCH(p);await st.show(id)}catch(e){console.error(e);$('#load p').textContent='この ブラウザでは 3Dを ひょうじ できませんでした。Chrome か Safari の あたらしい ものを ためしてね。';return}
+  show('title');HATCH(1,'ピヨッ！');if(!TEST)await new Promise(r=>setTimeout(r,650));$('#load').classList.add('fin');if(!TEST)await new Promise(r=>setTimeout(r,480));$('#load').classList.add('off');if(!TEST)requestAnimationFrame(loop);window.READY=1;
   if(!TEST)for(const x of ORDER){await new Promise(r=>setTimeout(r,500));await st.load(x)}
 })();
 window.__t={st,kb,D,get G(){return G},get scr(){return scr},frame,pick,go,ready,play,onKey,show,title,finish,layout,setStep(i){step=i},THREE};

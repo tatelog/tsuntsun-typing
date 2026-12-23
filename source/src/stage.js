@@ -34,7 +34,7 @@ export class Stage{
     return this['p_'+id]=(async()=>{
       const tl=new THREE.TextureLoader();const[bg,env]=await Promise.all([tl.loadAsync(this.assets.bg[id]),tl.loadAsync(this.assets.env[id])]);
       bg.colorSpace=THREE.NoColorSpace;bg.generateMipmaps=false;bg.minFilter=THREE.LinearFilter;env.colorSpace=THREE.SRGBColorSpace;env.mapping=THREE.EquirectangularReflectionMapping;
-      await new Promise(r=>setTimeout(r,0));
+      if(this.onLoad){this.onLoad(.86);await new Promise(r=>setTimeout(r,60))}await new Promise(r=>setTimeout(r,0));
       const S=new THREE.Scene(),L=LIGHT[id];S.environment=this.pm.fromEquirectangular(env).texture;S.environmentIntensity=L.env;env.dispose();
       const sun=new THREE.DirectionalLight(L.c,L.i);sun.position.set(...L.d).normalize().multiplyScalar(9).add(new V3(0,.8,.6));sun.target.position.set(0,.8,.6);sun.castShadow=true;const ms=this.mobile?1024:2048;sun.shadow.mapSize.set(ms,ms);const q=sun.shadow.camera;q.left=-2.5;q.right=2.5;q.top=2.4;q.bottom=-2.2;q.near=2;q.far=16;sun.shadow.bias=-.0006;sun.shadow.normalBias=.014;sun.shadow.radius=2.2;S.add(sun,sun.target);
       const gm=new THREE.ShadowMaterial({color:L.sh[0],opacity:L.sh[1]});const gr=new THREE.Mesh(new THREE.PlaneGeometry(16,12).rotateX(-Math.PI/2),gm);gr.position.set(0,.001,1);gr.receiveShadow=true;gr.renderOrder=-2;S.add(gr);

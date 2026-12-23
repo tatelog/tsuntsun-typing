@@ -3,8 +3,9 @@ import { Stage } from './stage.js';
 import { Typer } from './romaji.js';
 import { WORDS, STEPS } from './words.js';
 import { Keyboard, fingerOf, colorOf, FNAME } from './keyboard.js';
-import { audioInit, sfx, bgm, bgmVol, snd, say } from './audio.js';
+import { audioInit, sfx, bgm, bgmVol, snd, say, hush } from './audio.js';
 import { clamp } from './sdf.js';
+import HANA from './svg/hanamaru.svg';
 const $=s=>document.querySelector(s),TEST=/[?&]test/.test(location.search);
 const ORDER=['hiyoko','kinka','inko','niwatori'];
 const M={
@@ -57,11 +58,10 @@ async function go(){
   if(sel==='hiyoko'){steps();return}
   ready()}
 $('#go').onclick=go;
-function title(){G=null;st.clearMates();bgm(null);kb.setTarget(null);const s=st.cur;if(s){s.grains.clear();s.actor.reset()}labels();show('title')}
+function title(){hush();G=null;st.clearMates();bgm(null);kb.setTarget(null);const s=st.cur;if(s){s.grains.clear();s.actor.reset()}labels();show('title')}
 for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>{sfx.click();title()};
 
 // ---- ステップ選び ----
-const HANA='<svg class="maru" viewBox="0 0 40 40"><path d="M20 20c-3-4 3-8 6-3s-3 11-9 8-7-13 1-16 16 3 14 12-13 13-20 7"/><path d="M8 27c-5 0-6-6-2-8-4-4 0-9 5-7 0-6 7-7 9-3 3-5 9-3 9 2 5-1 8 5 4 8 4 3 1 9-4 8 0 5-7 7-9 3-3 4-10 2-9-3"/></svg>';
 function steps(){let nx=STEPS.findIndex((_,i)=>!D.clear[i]);if(nx<0)nx=0;step=nx;
   $('#steplist').innerHTML=STEPS.map((s,i)=>`<li><button data-i="${i}" class="${i===nx?'cur':''}"><i>${i+1}</i><span><b>${s.t}</b><small>${s.s}</small></span><em>${D.clear[i]?HANA:''}</em></button></li>`).join('');
   for(const b of $('#steplist').querySelectorAll('button'))b.onclick=()=>{audioInit();sfx.click();step=+b.dataset.i;ready()};show('steps')}
@@ -70,7 +70,7 @@ function steps(){let nx=STEPS.findIndex((_,i)=>!D.clear[i]);if(nx<0)nx=0;step=nx
 let cdT=0;
 function ready(){
   const s=st.cur;s.grains.clear();st.clearMates();s.actor.reset();held.clear();setTimeout(()=>{if(scr==='ready')st.prepare()},30);show('ready');const box=$('#readybox');clearInterval(cdT);
-  if(sel==='hiyoko'){box.innerHTML=`<div class="m">ひとさしゆびを <kbd id="kF" style="--c:${colorOf('f')}">F</kbd> と <kbd id="kJ" style="--c:${colorOf('j')}">J</kbd> に おこう。<br>ぽっちが めじるし。<br>りょうほう おすと スタート！</div>`;kb.setTarget(null);kb.keys.f.g.classList.add('on');kb.keys.j.g.classList.add('on');kb.keys.f.t.classList.add('on');kb.keys.j.t.classList.add('on');say('ひとさしゆびを、エフと、ジェイに、おいてね');return}
+  if(sel==='hiyoko'){box.innerHTML=`<div class="m">ひとさしゆびを <kbd id="kF" style="--c:${colorOf('f')}">F</kbd> と <kbd id="kJ" style="--c:${colorOf('j')}">J</kbd> に おこう。<br>ぽっちが めじるし。<br>りょうほう おすと スタート！</div>`;kb.setTarget(null);kb.keys.f.g.classList.add('on');kb.keys.j.g.classList.add('on');kb.keys.f.t.classList.add('on');kb.keys.j.t.classList.add('on');say('_start');return}
   let n=3;const f=()=>{if(scr!=='ready')return clearInterval(cdT);if(n===0){clearInterval(cdT);sfx.count(0);play();return}box.innerHTML=`<div class="n">${n}</div>`;sfx.count(n);n--};f();cdT=setInterval(f,TEST?60:800)}
 function readyKey(k){if(k!=='f'&&k!=='j')return;held.add(k);sfx.key();kb.press(k,true);$(k==='f'?'#kF':'#kJ')?.classList.add('dn');
   if(held.has('f')&&held.has('j')){for(const x of['f','j']){kb.keys[x].g.classList.remove('on');kb.keys[x].t.classList.remove('on')}setTimeout(play,TEST?0:260);held.clear()}}
@@ -82,10 +82,9 @@ function play(){
   if(hi)G.q=STEPS[step].items.slice();
   show('play');$('#pop').className='';$('#pop').textContent='';$('#cnt').textContent=0;$('#tbar').classList.remove('low');bgm(sel);next()}
 function next(){
-  if(G.hi){if(G.i>=G.q.length)return clearStep();G.cur=new Typer(G.q[G.i]);const w=G.q[G.i];say(/^[a-z]$/.test(w)?READ[w]:w);$('#time').textContent=G.q.length-G.i;$('#hudL span').textContent='こ のこり'}
+  if(G.hi){if(G.i>=G.q.length)return clearStep();G.cur=new Typer(G.q[G.i]);const w=G.q[G.i];say(w);$('#time').textContent=G.q.length-G.i;$('#hudL span').textContent='こ のこり'}
   else{if(!G.q.length)G.q=WORDS[sel].slice().sort(()=>Math.random()-.5);let w=G.q.pop();if(w===G.last&&G.q.length)w=G.q.pop();G.last=w;G.cur=new Typer(w);$('#hudL span').textContent='びょう'}
   G.wmiss=0;word()}
-const READ={a:'エー',b:'ビー',c:'シー',d:'ディー',e:'イー',f:'エフ',g:'ジー',h:'エイチ',i:'アイ',j:'ジェイ',k:'ケー',l:'エル',m:'エム',n:'エヌ',o:'オー',p:'ピー',q:'キュー',r:'アール',s:'エス',t:'ティー',u:'ユー',v:'ブイ',w:'ダブリュー',x:'エックス',y:'ワイ',z:'ゼット'};
 const esc=s=>s.replace(/ /g,'<wbr><span style="margin-left:.3em"></span>');
 function word(){
   const c=G.cur,letter=/^[a-z]$/.test(c.raw),k=$('#kana'),r=$('#rom');
@@ -127,10 +126,10 @@ function finish(){G.on=false;bgm(null);sfx.finish();pop('おしまい！','#ffc9
     const sp=(G.ok/Math.max(1,G.el)).toFixed(1),ac=G.ok+G.miss?Math.round(G.ok/(G.ok+G.miss)*100):0;
     $('#resbox').innerHTML=`${rec?'<div class="new">さいこう きろく！</div>':''}<div class="r1">${M[sel].n} ${st.cur.flock+1}わが たべたのは</div><div class="r2">${G.n}<small>つぶ</small></div><div class="r3">${nb(RANK[r])}</div><dl><div><dt>ただしさ</dt><dd>${ac}%</dd></div><div><dt>1びょうに</dt><dd>${sp}かい</dd></div><div><dt>つつかれた</dt><dd>${G.miss}かい</dd></div></dl><button class="big" id="again">もういちど</button><button class="sub" id="bk">とりを えらびなおす</button>`;
     $('#again').onclick=()=>{sfx.click();ready()};$('#bk').onclick=()=>{sfx.click();title()};show('result');st.cur.actor.sing();st.live().forEach(m=>m.happy(true));sfx.sing(sel)},TEST?30:1700)}
-function clearStep(){G.on=false;D.clear[step]=1;save();kb.setTarget(null);bgm(null);st.cur.actor.happy(true);sfx.finish();sfx.word('hiyoko');say('はなまる！よくできました');
+function clearStep(){G.on=false;D.clear[step]=1;save();kb.setTarget(null);bgm(null);st.cur.actor.happy(true);sfx.finish();sfx.word('hiyoko');say(['_ok1',G.miss===0?'_all':'_ok2'],.95);
   setTimeout(()=>{if(scr!=='play')return;const nx=step+1<STEPS.length;$('#resbox').innerHTML=`${HANA}<div class="r1">${STEPS[step].t}</div><div class="r3">${G.miss===0?'ぜんぶ せいかい！ はなまる！':'よくできました！ はなまる！'}</div>${nx?`<button class="big" id="again">つぎは「${STEPS[step+1].t}」</button>`:'<button class="big" id="again">キンカチョウに ちょうせん</button>'}<button class="sub" id="re">おなじのを もういちど</button><button class="sub" id="bk">おわる</button>`;
-    $('#again').onclick=async()=>{sfx.click();if(nx){step++;ready()}else{await pick('kinka');title()}};$('#re').onclick=()=>{sfx.click();ready()};$('#bk').onclick=()=>{sfx.click();title()};show('result');st.cur.actor.sing();sfx.sing('hiyoko')},TEST?30:1300)}
-function pause(){if(scr!=='play'||!G?.on)return;bgm(null);show('pause')}
+    $('#again').onclick=async()=>{sfx.click();if(nx){step++;ready()}else{await pick('kinka');title()}};$('#re').onclick=()=>{sfx.click();ready()};$('#bk').onclick=()=>{sfx.click();title()};show('result');st.cur.actor.sing();setTimeout(()=>{if(scr==='result'&&sel==='hiyoko')sfx.sing('hiyoko')},2700)},TEST?30:1300)}
+function pause(){if(scr!=='play'||!G?.on)return;hush();bgm(null);show('pause')}
 $('#pausebtn').onclick=pause;$('#resume').onclick=()=>{sfx.click();show('play');bgm(sel)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 

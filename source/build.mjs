@@ -1,7 +1,7 @@
 import fs from 'fs';import path from 'path';import crypto from 'crypto';import{buildSync}from'esbuild';
 const r=f=>fs.readFileSync(f,'utf8'),b64=(f,m)=>`data:${m};base64,`+fs.readFileSync(f).toString('base64');
-const js=buildSync({entryPoints:['src/main.js'],bundle:true,minify:true,write:false,target:'es2020',legalComments:'none'}).outputFiles[0].text;
-const css=r('src/style.css'),html=r('src/index.html'),B=['hiyoko','kinka','inko','niwatori'];
+const js=buildSync({entryPoints:['src/main.js'],bundle:true,loader:{'.svg':'text'},minify:true,write:false,target:'es2020',legalComments:'none'}).outputFiles[0].text;
+const css=r('src/style.css'),html=r('src/index.html').replace('<!--GEAR-->',()=>r('src/svg/gear.svg')),B=['hiyoko','kinka','inko','niwatori'];
 const F=(z7,z9,d)=>`@font-face{font-family:ZMG;font-weight:700;src:url(${z7}) format("woff2");font-display:swap}@font-face{font-family:ZMG;font-weight:900;src:url(${z9}) format("woff2");font-display:swap}@font-face{font-family:DGO;src:url(${d}) format("woff2");font-display:swap}`;
 const A=u=>JSON.stringify({bg:Object.fromEntries(B.map(b=>[b,u('bg_'+b+'.webp')])),env:Object.fromEntries(B.map(b=>[b,u('env_'+b+'.webp')])),face:Object.fromEntries(B.map(b=>[b,u('face_'+b+'.webp')]))});
 const S='dist/site';fs.rmSync(S,{recursive:true,force:true});fs.mkdirSync(S+'/assets',{recursive:true});

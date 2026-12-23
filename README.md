@@ -37,4 +37,5 @@ three.js（MIT）、Zen Maru Gothic・Dela Gothic One（SIL Open Font License 1.
 - キンカチョウ … [AVN](https://github.com/theresekoch/avn) のサンプル録音（MIT、© 2025 Therese Koch）
 - ニワトリ … Freesound の cocoricosound「Cock-a-doodle-doo」（208021）、eksaa「Polish hen cackling.wav」（232495）、いずれもCC0
 - ひよこ … Freesound の Barbamiz「Rooster and chicks.mp3」（116135）、CC0
+- ひよこモードの読み上げ … [chibi-tts](https://github.com/simulacra-inc/chibi-tts)（声：mio、Apache-2.0）で生成。モデルは [chibi-tts-mimi](https://github.com/imaminet/chibi-tts-mimi) の同梱版を使用
 - Freesound の3点は [ESC-50](https://github.com/karolpiczak/ESC-50) 収録の切り出しを使用

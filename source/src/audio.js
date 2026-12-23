@@ -1,3 +1,4 @@
+import SP from './speech.json';
 import VO from './voices.json';
 // 効果音と音楽はその場で合成、鳴き声は録音
 let A,out,bus,mus,nb;
@@ -54,5 +55,10 @@ export function bgm(id){
     if(i%4===0)tone('triangle',N(c[0]-12),bp,.34,.12,{to:mus});if(i%4===2){tone('triangle',N(c[1]),bp,.12,.035,{to:mus});tone('triangle',N(c[2]),bp,.12,.035,{to:mus})}
     bn++;bp+=s*(bn%2?1.12:.88)}},60)}
 export function bgmVol(){if(A)mus.gain.setTargetAtTime(snd.on&&snd.bgm&&bt?.5:0,A.currentTime,.1)}
-// よみあげ
-export function say(t){if(!snd.voice||!snd.on||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.95;u.pitch=1.15;u.volume=.9;speechSynthesis.speak(u)}catch{}}
+// よみあげ：chibi-tts（mio）で作った音声を再生。端末の読み上げ機能は使わない
+let talk=[];const SB={};
+function clip(k){return SB[k]||(SB[k]=new Promise((y,n)=>{const s=atob(SP[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const p=A.decodeAudioData(u.buffer,y,n);if(p&&p.catch)p.catch(n)}))}
+export function hush(){for(const s of talk)try{s.stop()}catch{}talk=[]}
+export async function say(keys,delay=0){hush();if(!snd.voice||!snd.on||!A)return;const id=say.id=(say.id||0)+1;keys=[].concat(keys).filter(k=>SP[k]);const at=A.currentTime+delay;
+  let b;try{b=await Promise.all(keys.map(clip))}catch{return}if(id!==say.id||!snd.on||!snd.voice)return;let t=Math.max(at,A.currentTime+.01);
+  for(const f of b){const s=A.createBufferSource(),g=A.createGain();s.buffer=f;g.gain.value=1.15;s.connect(g);g.connect(out);s.start(t);talk.push(s);t+=f.duration+.06}}
